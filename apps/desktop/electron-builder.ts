@@ -177,6 +177,21 @@ const config: Omit<Writable<Configuration>, "electronFuses"> & {
         entitlements: "./build/entitlements.mac.plist",
         // PSST: classic .icns built from assets/psst-logo.svg instead of the Element Icon Composer bundle
         icon: "build/icon.icns",
+        // PSST (D94, D97): psst texts in the macOS camera / microphone / location permission dialogs (without them
+        // macOS shows no explanation, or a generic one)
+        extendInfo: {
+            NSCameraUsageDescription:
+                "psst používa kameru len počas videohovorov. / psst uses the camera only during video calls.",
+            NSMicrophoneUsageDescription:
+                "psst používa mikrofón len počas hovorov a pri nahrávaní hlasových správ. / " +
+                "psst uses the microphone only during calls and when recording voice messages.",
+            NSLocationUsageDescription:
+                "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. / " +
+                "psst uses your location only when you send it to a chat or start live sharing.",
+            NSLocationWhenInUseUsageDescription:
+                "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. / " +
+                "psst uses your location only when you send it to a chat or start live sharing.",
+        },
         mergeASARs: true,
         // The prebuilt seshat binaries are single-arch and present in both halves of the universal build,
         // the loader picks the right one at runtime so they must not be lipo'd together.

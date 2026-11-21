@@ -23,7 +23,7 @@ function onBackToElementClick(): void {
 function renderConfigError(message: string): void {
     const contactMsg =
         "If this is unexpected, please contact your system administrator or technical support representative.";
-    message = `<h2>Error loading Element</h2><p>${message}</p><p>${contactMsg}</p>`;
+    message = `<h2>Error loading psst</h2><p>${message}</p><p>${contactMsg}</p>`;
 
     const toHide = document.getElementsByClassName("mx_HomePage_container");
     const errorContainers = document.getElementsByClassName(
@@ -52,8 +52,9 @@ async function initPage(): Promise<void> {
     const defaultHsUrl = config?.["default_hs_url"];
     const defaultIsUrl = config?.["default_is_url"];
 
-    const appVariant = (config?.["mobile_guide_app_variant"] as MobileAppVariant) ?? MobileAppVariant.X;
-    const metadata = mobileApps[appVariant] ?? mobileApps[MobileAppVariant.X]; // Additional fallback in case mobile_guide_app_variant has an unexpected value.
+    // PSST (D94): the psst apps by default, not Element X
+    const appVariant = (config?.["mobile_guide_app_variant"] as MobileAppVariant) ?? MobileAppVariant.Psst;
+    const metadata = mobileApps[appVariant] ?? mobileApps[MobileAppVariant.Psst]; // Additional fallback in case mobile_guide_app_variant has an unexpected value.
 
     const incompatibleOptions = [wkConfig, serverName, defaultHsUrl].filter((i) => !!i);
     if (defaultHsUrl && (wkConfig || serverName)) {
@@ -116,7 +117,7 @@ async function initPage(): Promise<void> {
     if (hsUrl && !hsUrl.endsWith("/")) hsUrl += "/";
     if (isUrl && !isUrl.endsWith("/")) isUrl += "/";
 
-    let deepLinkUrl = `https://mobile.element.io${metadata.deepLinkPath}`;
+    let deepLinkUrl = `https://mobile.element.io${metadata.deepLinkPath ?? ""}`;
 
     if (metadata.usesLegacyDeepLink) {
         deepLinkUrl += `?hs_url=${encodeURIComponent(hsUrl)}`;

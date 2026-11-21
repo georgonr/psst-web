@@ -31,10 +31,11 @@ function loadLocalConfigFile(location: string | undefined): JsonDocument {
     }
 }
 
+// PSST (D94): psst defaults (only used when the packaged config.json is missing a value)
 const DEFAULTS = {
-    brand: "Element",
-    help_url: "https://element.io/help",
-    web_base_url: "https://app.element.io/",
+    brand: "psst",
+    help_url: "https://github.com/georgonr/psst",
+    web_base_url: "https://app.psst.pro/",
 } satisfies DesktopConfigJson;
 
 function applyDefaults(conf: DesktopConfigJson): asserts conf is ConfigOptions {

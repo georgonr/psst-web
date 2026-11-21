@@ -13,11 +13,12 @@ import SdkConfig from "../../../SdkConfig";
 export default class AuthHeaderLogo extends React.PureComponent {
     public render(): React.ReactElement {
         const brandingConfig = SdkConfig.getObject("branding");
-        const logoUrl = brandingConfig?.get("auth_header_logo_url") ?? "themes/element/img/logos/element-logo.svg";
+        // PSST (D94): psst wordmark as the fallback, alt text is the configured brand
+        const logoUrl = brandingConfig?.get("auth_header_logo_url") ?? "themes/element/img/psst/psst-wordmark.svg";
 
         return (
             <aside className="mx_AuthHeaderLogo">
-                <img src={logoUrl} alt="Element" />
+                <img src={logoUrl} alt={SdkConfig.get().brand} />
             </aside>
         );
     }

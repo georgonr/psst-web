@@ -24,5 +24,8 @@
     <true/>
     <key>com.apple.security.device.audio-input</key>
     <true/>
+    <!-- PSST (D97): location sharing (hardened runtime needs this for CoreLocation) -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
 </dict>
 </plist>

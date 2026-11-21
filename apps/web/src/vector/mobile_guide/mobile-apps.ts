@@ -10,6 +10,8 @@ Please see LICENSE files in the repository root for full details.
  */
 
 export enum MobileAppVariant {
+    // PSST (D94): the psst apps (download page on app.psst.pro), the default for the mobile guide
+    Psst = "psst",
     Classic = "element-classic",
     X = "element",
     Pro = "element-pro",
@@ -17,16 +19,27 @@ export enum MobileAppVariant {
 
 export interface MobileAppMetadata {
     name: string;
-    appleAppId: string;
+    /** null: no App Store smart banner (psst) */
+    appleAppId: string | null;
     appStoreUrl: string;
     playStoreUrl: string;
     fDroidUrl?: string;
-    deepLinkPath: string;
+    /** null: no "Come back here to sign in" step (psst) */
+    deepLinkPath: string | null;
     usesLegacyDeepLink: boolean;
     isProApp: boolean;
 }
 
 export const mobileApps: Record<MobileAppVariant, MobileAppMetadata> = {
+    [MobileAppVariant.Psst]: {
+        name: "psst",
+        appleAppId: null,
+        appStoreUrl: "https://app.psst.pro/download/",
+        playStoreUrl: "https://app.psst.pro/download/",
+        deepLinkPath: null,
+        usesLegacyDeepLink: false,
+        isProApp: false,
+    },
     [MobileAppVariant.Classic]: {
         name: "Element",
         appleAppId: "id1083446067",
@@ -59,11 +72,16 @@ export const mobileApps: Record<MobileAppVariant, MobileAppMetadata> = {
 };
 
 export function updateMobilePage(metadata: MobileAppMetadata, deepLinkUrl: string, server: string | undefined): void {
-    const appleMeta = document.querySelector('meta[name="apple-itunes-app"]')!;
-    appleMeta.setAttribute("content", `app-id=${metadata.appleAppId}`);
+    const appleMeta = document.querySelector('meta[name="apple-itunes-app"]');
+    if (metadata.appleAppId) {
+        appleMeta?.setAttribute("content", `app-id=${metadata.appleAppId}`);
+    } else {
+        appleMeta?.remove();
+    }
 
     if (server) {
-        (document.getElementById("header_title") as HTMLHeadingElement).innerText = `Join ${server} on Element`;
+        // PSST (D94): app name from the metadata instead of a hard-coded "Element"
+        (document.getElementById("header_title") as HTMLHeadingElement).innerText = `Join ${server} on ${metadata.name}`;
     }
     (document.getElementById("app_store_link") as HTMLAnchorElement).href = metadata.appStoreUrl;
     (document.getElementById("play_store_link") as HTMLAnchorElement).href = metadata.playStoreUrl;
@@ -75,10 +93,10 @@ export function updateMobilePage(metadata: MobileAppMetadata, deepLinkUrl: strin
     }
 
     const step1Heading = document.getElementById("step1_heading")!;
-    step1Heading.innerHTML = step1Heading.innerHTML.replace("Element", metadata.name);
+    step1Heading.innerHTML = step1Heading.innerHTML.replace(/Element|psst/, metadata.name);
 
     // Step 2 is only shown on the mobile guide, not on mobile.element.io
-    if (document.getElementById("step2_container")) {
+    if (document.getElementById("step2_container") && metadata.deepLinkPath !== null) {
         document.getElementById("step2_container")!.style.display = "block";
         if (metadata.isProApp) {
             document.getElementById("step2_description")!.innerHTML = "Use your work email to join";
