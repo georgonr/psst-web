@@ -468,9 +468,7 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
                     "room_settings|security|history_visibility_warning",
                     {},
                     {
-                        a: (sub) => (
-                            <ExternalLink href={SdkConfig.get("help_url")}>{sub}</ExternalLink>
-                        ),
+                        a: (sub) => <ExternalLink href={SdkConfig.get("help_url")}>{sub}</ExternalLink>,
                     },
                 )}
             </>

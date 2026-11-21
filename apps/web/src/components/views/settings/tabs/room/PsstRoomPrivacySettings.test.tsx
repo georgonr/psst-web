@@ -59,7 +59,9 @@ describe("<PsstRoomPrivacySettings />", () => {
             "",
         );
         // in a browser the truthful notice is shown
-        expect(screen.getByText("In this browser psst can't block screenshots or screen recording.")).toBeInTheDocument();
+        expect(
+            screen.getByText("In this browser psst can't block screenshots or screen recording."),
+        ).toBeInTheDocument();
     });
 
     it("shows a value set by another client and is read-only without permission", () => {
@@ -78,7 +80,9 @@ describe("<PsstRoomPrivacySettings />", () => {
         expect(screen.getByLabelText("Custom (2d)")).toBeChecked();
         expect(screen.getByLabelText("1 day")).toBeDisabled();
         expect(screen.getByRole("switch", { name: "Screen protection" })).toBeDisabled();
-        expect(screen.getAllByText("Only members who may change this chat's settings can change this.")).toHaveLength(2);
+        expect(screen.getAllByText("Only members who may change this chat's settings can change this.")).toHaveLength(
+            2,
+        );
     });
 
     it("has no browser notice in psst desktop", () => {

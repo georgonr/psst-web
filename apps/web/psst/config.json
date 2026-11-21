@@ -24,9 +24,7 @@
     "default_country_code": "SK",
     "default_theme": "custom-psst",
     "room_directory": {
-        "servers": [
-            "psst.pro"
-        ]
+        "servers": ["psst.pro"]
     },
     "mobile_guide_toast": false,
     "map_style_url": "https://app.psst.pro/maps/styles/liberty",

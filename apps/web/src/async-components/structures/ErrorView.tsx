@@ -29,12 +29,7 @@ interface IProps {
 export const ErrorView: React.FC<IProps> = ({ title, messages, footer, children }) => {
     return (
         <div className="mx_ErrorView cpd-theme-light">
-            <img
-                className="mx_ErrorView_logo"
-                height="160"
-                src="themes/element/img/psst/psst-logo.svg"
-                alt="psst"
-            />
+            <img className="mx_ErrorView_logo" height="160" src="themes/element/img/psst/psst-logo.svg" alt="psst" />
             <div className="mx_ErrorView_container">
                 <Heading size="md" weight="semibold">
                     {title}

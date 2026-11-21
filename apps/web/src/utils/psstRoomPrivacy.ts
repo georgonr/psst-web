@@ -63,7 +63,8 @@ export function maxLifetimeFromContent(content: Record<string, unknown> | undefi
 export function getRoomMaxLifetime(state: RoomState | undefined): number | null {
     if (!state) return null;
     const ev =
-        state.getStateEvents(PSST_RETENTION_EVENT_TYPE_UNSTABLE, "") ?? state.getStateEvents(PSST_RETENTION_EVENT_TYPE, "");
+        state.getStateEvents(PSST_RETENTION_EVENT_TYPE_UNSTABLE, "") ??
+        state.getStateEvents(PSST_RETENTION_EVENT_TYPE, "");
     return maxLifetimeFromContent(ev?.getContent());
 }
 

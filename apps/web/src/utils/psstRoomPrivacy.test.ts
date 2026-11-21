@@ -127,9 +127,9 @@ describe("psstRoomPrivacy", () => {
         expect(textForRetentionEvent(stateEvent("m.room.retention", { max_lifetime: 86400000 }), "Alice")).toBe(
             "Alice turned on disappearing messages: 1 day",
         );
-        expect(
-            textForRetentionEvent(stateEvent("m.room.retention", {}, { max_lifetime: 86400000 }), "Alice"),
-        ).toBe("Alice turned off disappearing messages");
+        expect(textForRetentionEvent(stateEvent("m.room.retention", {}, { max_lifetime: 86400000 }), "Alice")).toBe(
+            "Alice turned off disappearing messages",
+        );
         expect(textForRetentionEvent(stateEvent("m.room.retention", {}), "Alice")).toBeNull();
 
         expect(
