@@ -258,13 +258,6 @@ exports[`<MatrixChat /> > Multi-tab lockout > waits for other tab to stop during
       >
         GitHub
       </a>
-      <a
-        href="https://matrix.org"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        Powered by Matrix
-      </a>
     </footer>
   </div>
 </div>
@@ -436,7 +429,7 @@ exports[`<MatrixChat /> > with a soft-logged-out session > should show the soft-
             class="mx_AuthHeaderLogo"
           >
             <img
-              alt="Element"
+              alt="Test"
               src="themes/element/img/logos/element-logo.svg"
             />
           </aside>
@@ -564,13 +557,6 @@ exports[`<MatrixChat /> > with a soft-logged-out session > should show the soft-
         target="_blank"
       >
         GitHub
-      </a>
-      <a
-        href="https://matrix.org"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        Powered by Matrix
       </a>
     </footer>
   </div>

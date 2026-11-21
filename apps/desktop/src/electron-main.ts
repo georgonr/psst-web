@@ -33,6 +33,7 @@ import "./settings.js";
 import "./badge.js";
 import "./x509.js";
 import "./psst-alerts.js"; // PSST: system state for Settings → Notifications & calls (D75)
+import { effectiveContentProtection } from "./psst-screen-protection.js"; // PSST (D96)
 import * as tray from "./tray.js";
 import Store from "./store.js";
 import { buildMenuTemplate } from "./vectormenu.js";
@@ -275,7 +276,7 @@ app.on("ready", async () => {
         },
     });
 
-    global.mainWindow.setContentProtection(store.get("enableContentProtection"));
+    global.mainWindow.setContentProtection(effectiveContentProtection()); // PSST (D96): also the open chat
 
     try {
         console.debug("Ensuring storage is ready");

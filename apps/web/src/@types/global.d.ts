@@ -133,6 +133,8 @@ declare global {
         getSettingValue(settingName: string): Promise<any>;
         // X.509 hardware key IPC
         x509?: X509Api;
+        // PSST (D96): exclude the window from screen capture while a protected chat is open
+        psstScreenProtection?(enabled: boolean): Promise<boolean>;
     }
 
     interface DesktopCapturerSource {

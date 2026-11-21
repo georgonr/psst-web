@@ -1512,7 +1512,8 @@ describe("<MatrixChat />", () => {
         const getComponentAndWaitForReady = async (): Promise<RenderResult> => {
             const renderResult = getComponent();
             // wait for welcome page chrome render
-            await screen.findByText("Powered by Matrix");
+            // PSST: the auth footer has no "Powered by Matrix"
+            await screen.findByText("GitHub");
 
             // go to login page
             act(() =>
@@ -2026,7 +2027,8 @@ describe("<MatrixChat />", () => {
         const getComponentAndWaitForReady = async (): Promise<RenderResult> => {
             const renderResult = getComponent();
             // wait for welcome page chrome render
-            await screen.findByText("Powered by Matrix");
+            // PSST: the auth footer has no "Powered by Matrix"
+            await screen.findByText("GitHub");
 
             // go to mobile_register page
             defaultDispatcher.dispatch({
@@ -2046,7 +2048,7 @@ describe("<MatrixChat />", () => {
         it("should render welcome screen if mobile registration is not enabled in settings", async () => {
             await getComponentAndWaitForReady();
 
-            await expect(screen.findByText("Powered by Matrix")).resolves.toBeVisible();
+            await expect(screen.findByText("GitHub")).resolves.toBeVisible(); // PSST: no "Powered by Matrix"
         });
 
         it("should render mobile registration", async () => {

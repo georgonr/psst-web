@@ -10,6 +10,7 @@ import { ipcMain } from "electron";
 import * as tray from "./tray.js";
 import Store from "./store.js";
 import { AutoLaunch, type AutoLaunchState } from "./auto-launch.js";
+import { applyContentProtection } from "./psst-screen-protection.js";
 
 interface Setting {
     read(): Promise<any>;
@@ -84,8 +85,9 @@ const Settings: Record<string, Setting> = {
             return Store.instance?.get("enableContentProtection");
         },
         async write(value: any): Promise<void> {
-            global.mainWindow?.setContentProtection(value);
             Store.instance?.set("enableContentProtection", value);
+            // PSST (D96): stays on while a chat with screen protection is open
+            applyContentProtection();
         },
     },
 };

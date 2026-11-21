@@ -70,6 +70,7 @@ import { Action } from "../../dispatcher/actions";
 import { hideToast as hideAnalyticsToast, showToast as showAnalyticsToast } from "../../toasts/AnalyticsToast";
 import { showToast as showNotificationsToast } from "../../toasts/DesktopNotificationsToast";
 import { psstMaybeAutoOpenAlerts } from "../../utils/PsstAlerts";
+import { startPsstScreenProtection } from "../../utils/PsstScreenProtection";
 import { type OpenToTabPayload } from "../../dispatcher/payloads/OpenToTabPayload";
 import ErrorDialog from "../views/dialogs/ErrorDialog";
 import {
@@ -221,6 +222,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     public static displayName = "MatrixChat";
 
     private firstSyncComplete = false;
+    /** PSST (D96): stops the screen protection watcher of the current client */
+    private stopPsstScreenProtection?: () => void;
     private firstSyncPromise: PromiseWithResolvers<void>;
 
     private screenAfterLogin?: IScreen;
@@ -1592,6 +1595,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         this.subTitleStatus = "";
         this.setPageSubtitle();
         this.stores.onLoggedOut();
+        // PSST (D96)
+        this.stopPsstScreenProtection?.();
+        this.stopPsstScreenProtection = undefined;
     }
 
     /**
@@ -1625,6 +1631,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
         this.firstSyncComplete = false;
         const cli = MatrixClientPeg.safeGet();
+
+        // PSST (D96): psst desktop excludes the window from screen capture while a protected chat is open
+        this.stopPsstScreenProtection?.();
+        this.stopPsstScreenProtection = startPsstScreenProtection(cli, this.stores.roomViewStore);
 
         // If the client has already completed its initial sync — e.g. this is a repeat WillStartClient for a client
         // that is already running — it won't emit another `Prepared`, so resolve firstSyncPromise straight away
@@ -1687,7 +1697,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 showNotificationsToast(this.stores.notifier, false);
             }
             // PSST (D75): first run / new version → open "Notifications & calls" if something required is missing
-            void psstMaybeAutoOpenAlerts(cli, () => this.state.view === Views.LOGGED_IN);
+            psstMaybeAutoOpenAlerts(cli, () => this.state.view === Views.LOGGED_IN).catch((e) =>
+                logger.warn("psst: Notifications & calls auto-open failed", e),
+            );
 
             dis.fire(Action.FocusSendMessageComposer);
         });

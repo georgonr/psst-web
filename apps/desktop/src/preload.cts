@@ -84,6 +84,11 @@ contextBridge.exposeInMainWorld("electron", {
         return ipcRenderer.invoke("psstAlerts", op, arg);
     },
 
+    // PSST (D96): the open chat has screen protection → exclude the window from screen capture (psst-screen-protection.ts)
+    async psstScreenProtection(enabled: boolean): Promise<boolean> {
+        return ipcRenderer.invoke("psstScreenProtection", enabled === true);
+    },
+
     // X.509 hardware-key IPC
     x509: {
         getUserCertificate: () => ipcRenderer.invoke("x509", "getUserCertificate"),
