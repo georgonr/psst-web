@@ -41,6 +41,12 @@ import { getSenderName } from "./utils/event/getSenderName";
 import PosthogTrackers from "./PosthogTrackers.ts";
 import { ElementCallEventType } from "./call-types.ts";
 import Spoiler from "./components/views/elements/Spoiler.tsx";
+import {
+    PSST_RETENTION_EVENT_TYPE,
+    PSST_SCREEN_PROTECTION_EVENT_TYPE,
+    textForRetentionEvent,
+    textForScreenProtectionEvent,
+} from "./utils/psstRoomPrivacy.ts";
 
 function getRoomMemberDisplayname(client: MatrixClient, event: MatrixEvent, userId = event.getSender()): string {
     const roomId = event.getRoomId();
@@ -930,6 +936,20 @@ const handlers: IHandlers = {
     [M_POLL_END.altName]: textForPollEndEvent,
 };
 
+// PSST (D95): "… turned on disappearing messages: 1 day" / "… turned off disappearing messages"
+function textForPsstRetentionEvent(event: MatrixEvent): (() => string) | null {
+    const senderName = getSenderName(event);
+    return textForRetentionEvent(event, senderName) === null ? null : () => textForRetentionEvent(event, senderName)!;
+}
+
+// PSST (D96): "… turned on screen protection" / "… turned off screen protection"
+function textForPsstScreenProtectionEvent(event: MatrixEvent): (() => string) | null {
+    const senderName = getSenderName(event);
+    return textForScreenProtectionEvent(event, senderName) === null
+        ? null
+        : () => textForScreenProtectionEvent(event, senderName)!;
+}
+
 const stateHandlers: IHandlers = {
     [EventType.RoomCanonicalAlias]: textForCanonicalAliasEvent,
     [EventType.RoomName]: textForRoomNameEvent,
@@ -943,6 +963,9 @@ const stateHandlers: IHandlers = {
     [EventType.RoomTombstone]: textForTombstoneEvent,
     [EventType.RoomJoinRules]: textForJoinRulesEvent,
     [EventType.RoomGuestAccess]: textForGuestAccessEvent,
+    // PSST (D95, D96)
+    [PSST_RETENTION_EVENT_TYPE]: textForPsstRetentionEvent,
+    [PSST_SCREEN_PROTECTION_EVENT_TYPE]: textForPsstScreenProtectionEvent,
 
     // TODO: Enable support for m.widget event type (https://github.com/vector-im/element-web/issues/13111)
     "im.vector.modular.widgets": textForWidgetEvent,

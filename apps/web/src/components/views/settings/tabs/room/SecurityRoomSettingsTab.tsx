@@ -43,6 +43,7 @@ import SdkConfig from "../../../../../SdkConfig"; // PSST: also used for help_ur
 import { shouldForceDisableEncryption } from "../../../../../utils/crypto/shouldForceDisableEncryption";
 import { Caption } from "../../../typography/Caption";
 import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../../../../utils/crypto";
+import { PsstRoomPrivacySettings } from "./PsstRoomPrivacySettings";
 
 interface IProps {
     room: Room;
@@ -584,6 +585,8 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
                         </SettingsFieldset>
                         {this.renderJoinRule()}
                         {historySection}
+                        {/* PSST (D95, D96): disappearing messages and screen protection */}
+                        <PsstRoomPrivacySettings room={room} />
                     </SettingsSection>
                 </Form.Root>
             </SettingsTab>

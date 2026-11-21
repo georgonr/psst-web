@@ -816,7 +816,8 @@ export const SETTINGS: Settings = {
             _td("labs|feature_retention|disabled_sliding_sync"),
             true,
         ),
-        default: false,
+        // PSST (D95): disappearing messages (MSC1763) are on for psst; psst does not use sliding sync
+        default: true,
     },
     "useCompactLayout": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,

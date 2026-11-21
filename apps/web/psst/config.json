@@ -76,7 +76,8 @@
     },
     "features": {
         "feature_video_rooms": true,
-        "feature_element_call_video_rooms": true
+        "feature_element_call_video_rooms": true,
+        "feature_retention": true
     },
     "setting_defaults": {
         "use_system_theme": false,

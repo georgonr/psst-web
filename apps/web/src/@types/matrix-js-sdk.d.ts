@@ -45,6 +45,9 @@ declare module "matrix-js-sdk/src/types" {
         "im.vector.web.settings": Record<string, any>;
         "org.matrix.room.preview_urls": { disable: boolean };
 
+        // PSST (D96): screen protection of a chat
+        "eu.macet.psst.screen_protection": { enabled: boolean };
+
         // XXX unspecced usages of `m.room.*` events
         "m.room.plumbing": {
             status: string;

@@ -12,6 +12,8 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 import SettingsStore from "./settings/SettingsStore";
 import { type IRoomState } from "./components/structures/RoomView";
 import { type SettingKey } from "./settings/Settings.tsx";
+import { MatrixClientPeg } from "./MatrixClientPeg";
+import { isExpiredByRetention, isRetentionRedaction } from "./utils/psstRoomPrivacy";
 
 interface IDiff {
     isMemberEvent: boolean;
@@ -52,6 +54,12 @@ function memberEventDiff(ev: MatrixEvent): IDiff {
 export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): boolean {
     // Hide all poll end events
     if (M_POLL_END.matches(ev.getType())) return true;
+
+    // PSST (D95): disappearing messages — a message past the room's retention time (or already dropped locally by the
+    // js-sdk retention policy) is not shown at all, not even as "Message deleted", also inside threads.
+    if (isRetentionRedaction(ev)) return true;
+    const roomId = ev.getRoomId();
+    if (roomId && isExpiredByRetention(ev, MatrixClientPeg.get()?.getRoom(roomId))) return true;
 
     // Accessing the settings store directly can be expensive if done frequently,
     // so we should prefer using cached values if a RoomContext is available

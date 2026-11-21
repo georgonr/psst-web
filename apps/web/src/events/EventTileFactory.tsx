@@ -59,6 +59,7 @@ import { ViewSourceEventViewModel } from "../viewmodels/room/timeline/event-tile
 import { ElementCallEventType } from "../call-types";
 import { RootCallTileViewModel } from "../viewmodels/room/timeline/event-tile/call/RootCallTileViewModel";
 import { SDKContext } from "../contexts/SDKContext";
+import { PSST_RETENTION_EVENT_TYPE, PSST_SCREEN_PROTECTION_EVENT_TYPE } from "../utils/psstRoomPrivacy";
 
 // Subset of EventTile's IProps plus some mixins
 export interface EventTileTypeProps extends Pick<
@@ -245,6 +246,9 @@ const STATE_EVENT_TILE_TYPES = new Map<string, Factory>([
     [EventType.RoomTombstone, TextualEventFactory],
     [EventType.RoomJoinRules, TextualEventFactory],
     [EventType.RoomGuestAccess, TextualEventFactory],
+    // PSST (D95, D96): disappearing messages, screen protection
+    [PSST_RETENTION_EVENT_TYPE, TextualEventFactory],
+    [PSST_SCREEN_PROTECTION_EVENT_TYPE, TextualEventFactory],
 ]);
 
 for (const evType of ElementCallEventType.names) {
@@ -257,7 +261,7 @@ for (const evType of ALL_RULE_TYPES) {
 }
 
 // These events should be recorded in the STATE_EVENT_TILE_TYPES
-const SINGULAR_STATE_EVENTS = new Set([
+const SINGULAR_STATE_EVENTS = new Set<string>([
     EventType.RoomEncryption,
     EventType.RoomCanonicalAlias,
     EventType.RoomCreate,
@@ -272,6 +276,8 @@ const SINGULAR_STATE_EVENTS = new Set([
     EventType.RoomTombstone,
     EventType.RoomJoinRules,
     EventType.RoomGuestAccess,
+    PSST_RETENTION_EVENT_TYPE,
+    PSST_SCREEN_PROTECTION_EVENT_TYPE,
 ]);
 
 /**

@@ -1928,6 +1928,26 @@
         "tray_description": "psst stays in the notification area next to the clock and keeps receiving messages and calls.",
         "tray_description_mac": "psst keeps receiving messages and calls after you close its window."
     },
+    "psst_room_privacy": {
+        "read_only": "Only members who may change this chat's settings can change this.",
+        "retention_1d": "1 day",
+        "retention_1h": "1 hour",
+        "retention_1w": "1 week",
+        "retention_5m": "5 minutes",
+        "retention_custom": "Custom (%(duration)s)",
+        "retention_description": "Messages in this chat disappear for everyone after the chosen time — older ones too. The psst server deletes them and the psst apps stop showing them. Anything someone copied, forwarded or photographed in the meantime can't be taken back.",
+        "retention_error": "Couldn't change disappearing messages.",
+        "retention_off": "Off",
+        "retention_title": "Disappearing messages",
+        "screen_protection_description": "The psst Android app blocks screenshots and screen recording in this chat. On iPhone and on the web this can't be blocked: the iPhone app hides the chat while the screen is recorded or shared, and when someone takes a screenshot, the others are told. psst for desktop prevents capturing the window where the system allows it. Nothing can stop someone photographing the screen with another device.",
+        "screen_protection_error": "Couldn't change screen protection.",
+        "screen_protection_title": "Screen protection",
+        "screen_protection_web_notice": "In this browser psst can't block screenshots or screen recording.",
+        "timeline_retention_off": "%(senderName)s turned off disappearing messages",
+        "timeline_retention_on": "%(senderName)s turned on disappearing messages: %(duration)s",
+        "timeline_screen_protection_off": "%(senderName)s turned off screen protection",
+        "timeline_screen_protection_on": "%(senderName)s turned on screen protection"
+    },
     "quick_settings": {
         "all_settings": "All settings",
         "sidebar_settings": "More options",
