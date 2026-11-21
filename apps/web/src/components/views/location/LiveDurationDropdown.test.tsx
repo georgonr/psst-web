@@ -49,6 +49,12 @@ describe("<LiveDurationDropdown />", () => {
         expect(getOption("21m")).toBeInTheDocument();
     });
 
+    it("offers exactly 15 minutes and 60 minutes (psst D97)", async () => {
+        renderComponent();
+        await openDropdown();
+        expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Share for 15m", "Share for 1h"]);
+    });
+
     it("updates value on option selection", async () => {
         const onChange = vi.fn();
         renderComponent({ onChange });

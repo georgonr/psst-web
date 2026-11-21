@@ -14,6 +14,18 @@ import { _t } from "../../languageHandler";
 import { findMapStyleUrl } from "./findMapStyleUrl";
 import { LocationShareError } from "./LocationShareErrors";
 
+/**
+ * PSST (D97): psst maps are OpenFreeMap (OpenStreetMap data, OpenMapTiles schema) through the psst proxy; the
+ * attribution must stay visible.
+ */
+export const PSST_MAP_ATTRIBUTION_OPTIONS: maplibregl.AttributionControlOptions = {
+    compact: false,
+    customAttribution:
+        '<a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer noopener">© OpenMapTiles</a> ' +
+        '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">' +
+        "© OpenStreetMap contributors</a>",
+};
+
 declare const __webpack_public_path__: string | undefined;
 declare const __webpack_get_script_filename__: ((chunkId: string) => string) | undefined;
 
@@ -53,7 +65,9 @@ export const createMap = (
                 "NavigationControl.ZoomOut": _t("action|zoom_out"),
             },
         });
-        map.addControl(new maplibregl.AttributionControl(), "top-right");
+        // PSST (D97): the map attribution is always visible (not collapsed to an "i" button), also on the static
+        // preview in the timeline
+        map.addControl(new maplibregl.AttributionControl(PSST_MAP_ATTRIBUTION_OPTIONS), "top-right");
 
         map.on("error", (e) => {
             logger.error("Failed to load map: check map_style_url in config.json has a valid URL and API key", e.error);

@@ -36,3 +36,12 @@ describe("map worker URL", () => {
         expect(setWorkerUrl).not.toHaveBeenCalled();
     });
 });
+
+describe("map attribution (psst D97)", () => {
+    it("is always expanded and names OpenMapTiles and OpenStreetMap", async () => {
+        const { PSST_MAP_ATTRIBUTION_OPTIONS } = await import("./map");
+        expect(PSST_MAP_ATTRIBUTION_OPTIONS.compact).toBe(false);
+        const text = String(PSST_MAP_ATTRIBUTION_OPTIONS.customAttribution).replace(/<[^>]+>/g, "");
+        expect(text).toBe("© OpenMapTiles © OpenStreetMap contributors");
+    });
+});

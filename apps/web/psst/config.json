@@ -29,6 +29,7 @@
         ]
     },
     "mobile_guide_toast": false,
+    "map_style_url": "https://app.psst.pro/maps/styles/liberty",
     "desktop_builds": {
         "available": false,
         "logo": "vector-icons/favicon.svg",
@@ -77,7 +78,8 @@
     "features": {
         "feature_video_rooms": true,
         "feature_element_call_video_rooms": true,
-        "feature_retention": true
+        "feature_retention": true,
+        "feature_location_share_live": true
     },
     "setting_defaults": {
         "use_system_theme": false,
@@ -85,7 +87,7 @@
         "UIFeature.identityServer": false,
         "UIFeature.thirdPartyId": false,
         "UIFeature.shareSocial": false,
-        "UIFeature.locationSharing": false,
+        "UIFeature.locationSharing": true,
         "UIFeature.allowCreatingPublicRooms": true,
         "UIFeature.allowCreatingPublicSpaces": true,
         "MessageComposerInput.showStickersButton": false,

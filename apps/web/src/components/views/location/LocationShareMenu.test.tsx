@@ -232,6 +232,15 @@ describe("<LocationShareMenu />", () => {
             expect(getByText(shareTypeLabels[LocationShareType.Pin])).toBeInTheDocument();
         });
 
+        it("explains what psst does with the location (psst D97)", () => {
+            const { getByText } = getComponent();
+            expect(
+                getByText(
+                    "psst uses your location only when you send it to a chat or start live sharing. Only the people in the chat can see it; in encrypted chats it is encrypted.",
+                ),
+            ).toBeInTheDocument();
+        });
+
         it("does not render back button on share type screen", () => {
             const { queryByLabelText } = getComponent();
             expect(queryByLabelText("Back")).not.toBeInTheDocument();

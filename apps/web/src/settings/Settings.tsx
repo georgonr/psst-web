@@ -629,7 +629,8 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|location_share_live"),
         description: _td("labs|location_share_live_description"),
         shouldWarn: true,
-        default: false,
+        // PSST (D97): live location (15 / 60 min) is on for psst
+        default: true,
     },
     "feature_dynamic_room_predecessors": {
         isFeature: true,

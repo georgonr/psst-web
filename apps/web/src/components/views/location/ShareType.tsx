@@ -17,6 +17,7 @@ import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton
 import Heading from "../typography/Heading";
 import { LocationShareType } from "./shareLocation";
 import StyledLiveBeaconIcon from "../beacon/StyledLiveBeaconIcon";
+import { Caption } from "../typography/Caption";
 
 const UserAvatar: React.FC = () => {
     const matrixClient = useContext(MatrixClientContext);
@@ -78,6 +79,10 @@ const ShareType: React.FC<Props> = ({ setShareType, enabledShareTypes }) => {
                         data-testid={`share-location-option-${type}`}
                     />
                 ))}
+            </div>
+            {/* PSST (D97): what psst does with the location, before the browser / system asks for it */}
+            <div className="mx_ShareType_psstPrivacy">
+                <Caption>{_t("psst_location|permission_explanation")}</Caption>
             </div>
         </div>
     );

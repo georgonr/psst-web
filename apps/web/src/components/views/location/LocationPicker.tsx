@@ -17,6 +17,7 @@ import Modal from "../../../Modal";
 import { tileServerFromWellKnown } from "../../../utils/WellKnownUtils";
 import { type GenericPosition, genericPositionFromGeolocation, getGeoUri } from "../../../utils/beacon";
 import { LocationShareError, findMapStyleUrl, positionFailureMessage } from "../../../utils/location";
+import { PSST_MAP_ATTRIBUTION_OPTIONS } from "../../../utils/location/map";
 import ErrorDialog from "../dialogs/ErrorDialog";
 import AccessibleButton from "../elements/AccessibleButton";
 import { MapError } from "./MapError";
@@ -70,6 +71,8 @@ class LocationPicker extends React.Component<ILocationPickerProps, IState> {
                 style: findMapStyleUrl(this.context),
                 center: [0, 0],
                 zoom: 1,
+                // PSST (D97): attribution always visible
+                attributionControl: PSST_MAP_ATTRIBUTION_OPTIONS,
             });
 
             // Add geolocate control to the map.

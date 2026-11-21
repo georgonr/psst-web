@@ -13,10 +13,10 @@ import { _t } from "../../../languageHandler";
 import Dropdown from "../elements/Dropdown";
 import { type NonEmptyArray } from "../../../@types/common";
 
+// PSST (D97): live location for exactly 15 minutes or 60 minutes (all psst clients)
 const DURATION_MS = {
     fifteenMins: 900000,
     oneHour: 3600000,
-    eightHours: 28800000,
 };
 
 export const DEFAULT_DURATION_MS = DURATION_MS.fifteenMins;

@@ -1928,6 +1928,9 @@
         "tray_description": "psst stays in the notification area next to the clock and keeps receiving messages and calls.",
         "tray_description_mac": "psst keeps receiving messages and calls after you close its window."
     },
+    "psst_location": {
+        "permission_explanation": "psst uses your location only when you send it to a chat or start live sharing. Only the people in the chat can see it; in encrypted chats it is encrypted."
+    },
     "psst_room_privacy": {
         "read_only": "Only members who may change this chat's settings can change this.",
         "retention_1d": "1 day",

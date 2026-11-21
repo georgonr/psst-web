@@ -1844,6 +1844,9 @@
         "tray_description": "psst ostane v oblasti oznámení pri hodinách a ďalej prijíma správy a hovory.",
         "tray_description_mac": "psst prijíma správy a hovory aj po zatvorení okna."
     },
+    "psst_location": {
+        "permission_explanation": "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. Vidia ju len účastníci rozhovoru; v šifrovaných rozhovoroch je šifrovaná."
+    },
     "psst_room_privacy": {
         "read_only": "Zmeniť to môžu len členovia, ktorí smú meniť nastavenia tohto rozhovoru.",
         "retention_1d": "1 deň",
