@@ -113,6 +113,9 @@ const config: Omit<Writable<Configuration>, "electronFuses"> & {
     electronFuses: Required<Configuration["electronFuses"]>;
 } = {
     appId: variant.appId,
+    // PSST (D99): psst's own copyright — macOS About panel (NSHumanReadableCopyright) and Windows file properties
+    // (LegalCopyright); electron-builder's default would be "Copyright © <year> psst" (from package.json author)
+    copyright: "© 2026 GT",
     asarUnpack: "**/*.node",
     electronFuses: {
         enableCookieEncryption: true,

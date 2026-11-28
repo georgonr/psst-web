@@ -22,6 +22,7 @@ import { SettingsSubsection, SettingsSubsectionText } from "../../shared/Setting
 import ExternalLink from "../../../elements/ExternalLink";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
 import { BugReportDialogButton } from "../../../elements/BugReportDialogButton";
+import { PSST_COPYRIGHT } from "../../../../../utils/psstCopyright";
 
 interface IState {
     appVersion: string | null;
@@ -290,6 +291,8 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
                             </CopyableText>
                             {updateButton}
                         </SettingsSubsectionText>
+                        {/* PSST (D99): psst's own copyright */}
+                        <SettingsSubsectionText>{PSST_COPYRIGHT}</SettingsSubsectionText>
                     </SettingsSubsection>
                     {this.renderSourceCode()}
                     {this.renderLegal()}
