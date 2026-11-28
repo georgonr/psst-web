@@ -1,0 +1,71 @@
+{
+    "_comment": "PSST (D111) gate: the only places where the string matrix.to may appear. Checked by scripts/psst/check-no-matrix-to.mjs. 'max' = allowed number of occurrences in that file; raise it only with a reason.",
+    "sources": [
+        {
+            "path": "apps/web/src/utils/permalinks/MatrixToPermalinkConstructor.ts",
+            "max": 2,
+            "reason": "parser for old matrix.to links (host constant + doc comment); as a builder only the upstream default when permalink_prefix is not https://psst.pro (psst's config always sets it)"
+        },
+        {
+            "path": "apps/web/src/Linkify.ts",
+            "max": 2,
+            "reason": "comments: matrix.to links are recognised and opened locally (parser side)"
+        },
+        {
+            "path": "apps/web/src/linkify-matrix.ts",
+            "max": 1,
+            "reason": "upstream comment above ELEMENT_URL_PATTERN (link recogniser)"
+        },
+        {
+            "path": "apps/web/src/utils/SearchInput.ts",
+            "max": 1,
+            "reason": "doc comment: example of a pasted matrix.to link being parsed into an alias (parser)"
+        },
+        {
+            "path": "apps/web/src/slash-commands/join.ts",
+            "max": 3,
+            "reason": "comments: /join accepts pasted matrix.to links (parser)"
+        },
+        {
+            "path": "apps/web/src/usercontent/pdf/linkService.ts",
+            "max": 1,
+            "reason": "comment: PDF links to permalinks are deliberately not routed in-app"
+        },
+        {
+            "path": "apps/web/src/components/structures/RoomView.tsx",
+            "max": 1,
+            "reason": "upstream comment about opening an event targeted by a permalink (handling, not generation)"
+        },
+        {
+            "path": "apps/web/src/components/views/elements/ImageView.tsx",
+            "max": 1,
+            "reason": "upstream comment; the link itself is built with RoomPermalinkCreator (psst.pro)"
+        },
+        {
+            "path": "apps/web/src/components/views/rooms/EventTile.tsx",
+            "max": 1,
+            "reason": "upstream comment; the link itself is built with RoomPermalinkCreator (psst.pro)"
+        },
+        {
+            "path": "packages/module-api/src/api/navigation.ts",
+            "max": 1,
+            "reason": "public module API doc comment: navigateTo accepts a matrix.to permalink (input)"
+        }
+    ],
+    "sourceRules": [
+        {
+            "pattern": "(^|/)(test|tests|__mocks__|__snapshots__|playwright)/|\\.(test|spec)\\.[cm]?[jt]sx?$|\\.snap$",
+            "reason": "tests: they assert that old matrix.to links are still parsed (and the upstream default constructor)"
+        }
+    ],
+    "bundle": [
+        {
+            "pattern": "\\.uri\\.startsWith\\([\"'`]https://matrix\\.to/#[\"'`]\\)|startsWith\\([\"'`]https://matrix\\.to/#[\"'`]\\)\\)throw (new )?Error\\([\"'`]Invalid matrix\\.to URI",
+            "reason": "matrix-widget-api: a widget's navigate request is accepted only for matrix.to URIs (input check of the widget protocol, then parsed by our permalink parser)"
+        },
+        {
+            "pattern": "=[\"'`]matrix\\.to[\"'`],[A-Za-z_$][\\w$]*=`https://\\$\\{",
+            "reason": "MatrixToPermalinkConstructor host constant: parser of old links (builder only if permalink_prefix is not psst.pro)"
+        }
+    ]
+}
