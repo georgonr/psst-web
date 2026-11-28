@@ -40,19 +40,114 @@
     },
     "common": {
         "attachment": "Príloha",
-        "preferences": "Predvoľby"
+        "encryption_enabled": "Šifrovanie zapnuté",
+        "loading": "Načítava sa…",
+        "options": "Možnosti",
+        "preferences": "Predvoľby",
+        "state_encryption_enabled": "Zapnuté experimentálne šifrovanie stavu"
+    },
+    "composer": {
+        "url_preview": {
+            "clear_all": "Vymazať všetko",
+            "collapse": "Zbaliť náhľady odkazov",
+            "failed": "Náhľad sa nepodarilo načítať",
+            "loading": "Načítava sa náhľad…",
+            "n_links": {
+                "one": "%(count)s odkaz",
+                "few": "%(count)s odkazy",
+                "other": "%(count)s odkazov"
+            },
+            "remove": "Odstrániť náhľad odkazu"
+        }
+    },
+    "document_viewer": {
+        "error_load": "Tento súbor sa nepodarilo načítať.",
+        "loading": "Načítava sa dokument…"
+    },
+    "emoji": {
+        "categories": "Kategórie",
+        "category_activities": "Aktivity",
+        "category_animals_nature": "Zvieratá a príroda",
+        "category_flags": "Vlajky",
+        "category_food_drink": "Jedlo a nápoje",
+        "category_frequently_used": "Často používané",
+        "category_objects": "Predmety",
+        "category_smileys_people": "Smajlíky a ľudia",
+        "category_symbols": "Symboly",
+        "category_travel_places": "Cestovanie a miesta",
+        "quick_reactions": "Rýchle reakcie"
+    },
+    "emoji_picker": {
+        "cancel_search_label": "Zrušiť hľadanie",
+        "emoji_picker": "Výber emoji"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Ak odstránite všetky svoje zariadenia, prídete o históriu šifrovaných rozhovorov a budete musieť obnoviť svoju digitálnu identitu.",
+            "error": "Úložisko kľúčov sa nepodarilo odstrániť. Skúste to znova."
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "Najprv prejdite späť na verziu <b>%(version)s</b> alebo toto zariadenie odstráňte.",
+            "description": "%(brand)s bol aktualizovaný z veľmi starej verzie a nevie previesť vaše úložisko šifrovania na nový formát.",
+            "title": "Toto zariadenie sa nedá použiť"
+        }
+    },
+    "keyboard": {
+        "shift": "Shift"
     },
     "left_panel": {
-        "open_dial_pad": "Otvoriť číselník"
+        "open_dial_pad": "Otvoriť číselník",
+        "separator_label": "Kliknutím alebo potiahnutím rozbaľte"
+    },
+    "menus": {
+        "user_menu": {
+            "clear_status": "Zrušiť stav",
+            "create_an_account": "Vytvoriť účet",
+            "got_an_account": "Už máte účet?",
+            "sign_in": "Prihlásiť sa",
+            "title": "Ponuka používateľa"
+        }
     },
     "notifications": {
-        "all_messages": "Všetky správy"
+        "all_messages": "Všetky správy",
+        "default_settings": "Podľa predvolených nastavení",
+        "mark_all_read": "Označiť všetko ako prečítané",
+        "mentions_keywords": "Zmienky a kľúčové slová",
+        "message_didnt_send": "Správa sa neodoslala. Vyberte pre podrobnosti.",
+        "mute_room": "Stlmiť miestnosť"
+    },
+    "pdf_viewer": {
+        "page_label": "Strana %(page)s z %(total)s",
+        "page_number": "Číslo strany",
+        "zoom": "Priblíženie",
+        "zoom_in": "Priblížiť",
+        "zoom_out": "Oddialiť"
+    },
+    "release_announcement": {
+        "room_list_section_close": "OK",
+        "room_list_section_description": "Zoskupte si rozhovory do sekcií, aby ste mali prehľad a ľahko sa v nich orientovali.",
+        "room_list_section_title": "Novinka: sekcie"
     },
     "room": {
         "context_menu": {
             "title": "Možnosti miestnosti"
         },
+        "history_visibility_badge": {
+            "private": "Noví členovia nevidia históriu",
+            "shared": "Noví členovia vidia históriu",
+            "world_readable": "Históriu vidí ktokoľvek"
+        },
+        "jump_read_marker": "Prejsť na prvú neprečítanú správu.",
+        "jump_to_bottom_button": "Prejsť na najnovšie správy",
+        "jump_to_date": "Prejsť na dátum",
+        "jump_to_date_beginning": "Začiatok miestnosti",
+        "jump_to_date_prompt": "Vyberte dátum, na ktorý chcete prejsť",
+        "knock_sent": "Žiadosť o pripojenie odoslaná",
+        "pinned_message_badge": "Pripnutá správa",
         "status_bar": {
+            "contact_account_provider": "Kontaktovať poskytovateľa účtu",
             "delete_all": "Vymazať všetko",
             "exceeded_resource_limit_description": "Ak chcete službu naďalej používať, kontaktujte svojho správcu služby.",
             "exceeded_resource_limit_title": "Vaša správa nebola odoslaná, pretože tento domovský server prekročil limit zdrojov.",
@@ -69,28 +164,122 @@
     },
     "room_list": {
         "a11y": {
-            "default": "Otvoriť miestnosť %(roomName)s"
+            "default": "Otvoriť miestnosť %(roomName)s",
+            "drag_cancelled": "Presúvanie zrušené",
+            "drag_end": "%(source)s bol pustený na %(target)s",
+            "drag_end_after": "%(source)s bol pustený za %(target)s",
+            "drag_end_before": "%(source)s bol pustený pred %(target)s",
+            "drag_end_original": "%(source)s sa vrátil na pôvodné miesto",
+            "drag_instructions": "Medzerníkom začnete alebo ukončíte presúvanie, šípkami presúvate, klávesom Escape zrušíte.",
+            "drag_over": "%(source)s je nad %(target)s",
+            "drag_over_after": "%(source)s sa pustí za %(target)s",
+            "drag_over_before": "%(source)s sa pustí pred %(target)s",
+            "drag_over_original": "%(source)s sa vráti na pôvodné miesto",
+            "drag_start": "Presúva sa %(source)s",
+            "invitation": "Otvoriť pozvánku do miestnosti %(roomName)s.",
+            "mention": {
+                "one": "Otvoriť miestnosť %(roomName)s s 1 neprečítanou zmienkou.",
+                "few": "Otvoriť miestnosť %(roomName)s s %(count)s neprečítanými zmienkami.",
+                "other": "Otvoriť miestnosť %(roomName)s s %(count)s neprečítanými zmienkami."
+            },
+            "unread": {
+                "one": "Otvoriť miestnosť %(roomName)s s 1 neprečítanou správou.",
+                "few": "Otvoriť miestnosť %(roomName)s s %(count)s neprečítanými správami.",
+                "other": "Otvoriť miestnosť %(roomName)s s %(count)s neprečítanými správami."
+            },
+            "unsent_message": "Otvoriť miestnosť %(roomName)s s neodoslanou správou.",
+            "video_call": "Otvoriť miestnosť %(roomName)s, prebieha videohovor.",
+            "voice_call": "Otvoriť miestnosť %(roomName)s, prebieha hlasový hovor."
         },
         "appearance": "Vzhľad",
+        "chat_moved": "Rozhovor presunutý",
+        "collapse_all_sections": "Zbaliť všetky sekcie",
+        "collapse_filters": "Zbaliť zoznam filtrov",
         "empty": {
             "no_chats": "Zatiaľ žiadne konverzácie",
+            "no_chats_description": "Začnite tým, že niekomu napíšete alebo vytvoríte miestnosť",
+            "no_chats_description_no_room_rights": "Začnite tým, že niekomu napíšete",
             "no_invites": "Nemáte žiadne neprečítané pozvánky",
-            "no_rooms": "Zatiaľ ešte nie ste v žiadnej miestnosti"
+            "no_mentions": "Nemáte žiadne neprečítané zmienky",
+            "no_people": "Zatiaľ nemáte s nikým priamy rozhovor",
+            "no_people_description": "Zrušením filtrov uvidíte ostatné rozhovory",
+            "no_rooms": "Zatiaľ ešte nie ste v žiadnej miestnosti",
+            "no_rooms_description": "Zrušením filtrov uvidíte ostatné rozhovory",
+            "no_unread": "Výborne! Nemáte žiadne neprečítané správy",
+            "show_activity": "Zobraziť všetku aktivitu",
+            "show_chats": "Zobraziť všetky rozhovory"
         },
+        "expand_all_sections": "Rozbaliť všetky sekcie",
+        "expand_filters": "Rozbaliť zoznam filtrov",
+        "filters": {
+            "favourite": "Obľúbené",
+            "invites": "Pozvánky",
+            "low_priority": "Nízka priorita",
+            "mentions": "Zmienky",
+            "people": "Ľudia",
+            "rooms": "Miestnosti",
+            "unread": "Neprečítané"
+        },
+        "list_title": "Zoznam miestností",
+        "more_options": {
+            "copy_link": "Kopírovať odkaz",
+            "favourited": "Obľúbené",
+            "leave_room": "Opustiť miestnosť",
+            "low_priority": "Nízka priorita",
+            "mark_read": "Označiť ako prečítané",
+            "mark_unread": "Označiť ako neprečítané",
+            "move_to_section": "Presunúť do",
+            "remove_from_section": "Odstrániť zo sekcie"
+        },
+        "notification_options": "Možnosti upozornení",
         "open_space_menu": "Otvoriť ponuku priestoru",
+        "primary_filters": "Filtre zoznamu miestností",
+        "room": {
+            "more_options": "Ďalšie možnosti"
+        },
         "room_options": "Možnosti miestnosti",
+        "section_created": "Sekcia vytvorená",
+        "section_creation": {
+            "description": "Sekcie vidíte len vy",
+            "label": "Názov sekcie"
+        },
+        "section_header": {
+            "edit_section": "Upraviť sekciu",
+            "more_options": "Ďalšie možnosti",
+            "remove_section": "Odstrániť sekciu",
+            "toggle": "Prepnúť sekciu %(section)s",
+            "toggle_unread": "Prepnúť sekciu %(section)s s neprečítanými miestnosťami"
+        },
+        "show_message_previews": "Zobrazovať náhľady správ",
         "sort": "Zoradiť",
         "sort_type": {
             "activity": "Najnovšia aktivita",
-            "atoz": "A-Z"
+            "atoz": "A-Z",
+            "unread_first": "Najprv neprečítané"
         },
         "space_menu": {
             "home": "Domov priestoru",
             "space_settings": "Nastavenia priestoru"
+        },
+        "unread_messages": "Neprečítané správy"
+    },
+    "status": {
+        "set_status": {
+            "away": "Preč",
+            "be_right_back": "Hneď som späť",
+            "choose_emoji": "Vybrať emoji",
+            "custom": "Vlastný…",
+            "focus_time": "Sústredená práca",
+            "in_a_meeting": "Na stretnutí",
+            "on_the_road": "Na cestách",
+            "set_status_prompt": "Aký máte stav?"
         }
     },
     "terms": {
         "tac_button": "Prečítať zmluvné podmienky"
+    },
+    "threads": {
+        "error_start_thread_existing_relation": "Z tejto správy nemôžete začať vlákno."
     },
     "time": {
         "about_day_ago": "asi pred jedným dňom",
@@ -109,10 +298,113 @@
         "n_minutes_ago": "pred %(num)s minútami"
     },
     "timeline": {
+        "call_tile": {
+            "declined": {
+                "call_declined": "Hovor odmietnutý",
+                "call_declined_by_us": "Odmietli ste hovor"
+            },
+            "ongoing": {
+                "common": {
+                    "call_started_by": "%(startedByDisplayName)s začal/a hovor",
+                    "join_button": "Pripojiť sa"
+                },
+                "dm": {
+                    "call_started": "Hovor sa začal",
+                    "title": "Prebieha hovor"
+                },
+                "room": {
+                    "join_count": {
+                        "one": "Pripojený: %(count)s",
+                        "few": "Pripojení: %(count)s",
+                        "other": "Pripojených: %(count)s"
+                    },
+                    "title": "Prebieha skupinový hovor"
+                }
+            },
+            "tombstone": {
+                "room": {
+                    "title": "Skupinový hovor sa skončil"
+                }
+            },
+            "video_call_title": "Videohovor",
+            "voice_call_title": "Hlasový hovor"
+        },
+        "decryption_failure": {
+            "blocked": "Odosielateľ vám zablokoval prijatie tejto správy, pretože vaše zariadenie nie je overené",
+            "historical_event_no_key_backup": "Staršie správy nie sú na tomto zariadení dostupné",
+            "historical_event_unverified_device": "Na prístup k starším správam musíte overiť toto zariadenie",
+            "historical_event_user_not_joined": "K tejto správe nemáte prístup",
+            "sender_identity_previously_verified": "Overená digitálna identita odosielateľa bola obnovená",
+            "sender_unsigned_device": "Odoslané z nezabezpečeného zariadenia.",
+            "unable_to_decrypt": "Správu sa nepodarilo dešifrovať"
+        },
+        "download_action_decrypting": "Dešifruje sa",
+        "download_action_downloading": "Sťahuje sa",
+        "e2e_state": "Stav šifrovania end-to-end",
         "m.audio": {
             "audio_player": "Prehrávač zvuku",
             "error_downloading_audio": "Chyba pri sťahovaní zvuku",
             "unnamed_audio": "Nepomenovaný zvukový záznam"
+        },
+        "m.file": {
+            "error_invalid": "Neplatný súbor"
+        },
+        "m.room.avatar": {
+            "changed_img": "%(senderDisplayName)s zmenil/a obrázok miestnosti na <img/>",
+            "removed": "%(senderDisplayName)s odstránil/a obrázok miestnosti."
+        },
+        "m.room.encryption": {
+            "disable_attempt": "Pokus o vypnutie šifrovania bol ignorovaný",
+            "disabled": "Šifrovanie nie je zapnuté",
+            "enabled": "Správy v tejto miestnosti sú šifrované end-to-end. Keď sa ľudia pripoja, môžete ich overiť v ich profile — stačí vybrať ich profilový obrázok.",
+            "enabled_dm": "Správy sú tu šifrované end-to-end. Overte %(displayName)s v profile — vyberte profilový obrázok.",
+            "enabled_local": "Správy v tomto rozhovore budú šifrované end-to-end.",
+            "parameters_changed": "Niektoré parametre šifrovania sa zmenili.",
+            "state_enabled": "Správy a stavové udalosti v tejto miestnosti sú šifrované end-to-end. Keď sa ľudia pripoja, môžete ich overiť v ich profile — stačí vybrať ich profilový obrázok.",
+            "unsupported": "Šifrovanie, ktoré táto miestnosť používa, nie je podporované."
+        },
+        "mab": {
+            "collapse_reply_chain": "Zbaliť citácie",
+            "copy_link_thread": "Kopírovať odkaz na vlákno",
+            "expand_reply_chain": "Rozbaliť citácie",
+            "label": "Akcie správy",
+            "view_in_room": "Zobraziť v miestnosti"
+        },
+        "message_shared_by": "%(displayName)s (%(userId)s) vám túto správu sprístupnil/a, pretože ste v čase jej odoslania neboli v miestnosti.",
+        "message_timestamp_received_at": "Prijaté: %(dateTime)s",
+        "message_timestamp_sent_at": "Odoslané: %(dateTime)s",
+        "mjolnir": {
+            "message_hidden": "Tohto používateľa ignorujete, preto je jeho správa skrytá. <a>Napriek tomu zobraziť.</a>"
+        },
+        "pending_moderation": "Správa čaká na moderovanie",
+        "pending_moderation_reason": "Správa čaká na moderovanie: %(reason)s",
+        "url_preview": {
+            "show_n_more": {
+                "one": "Zobraziť %(count)s ďalší náhľad",
+                "few": "Zobraziť %(count)s ďalšie náhľady",
+                "other": "Zobraziť %(count)s ďalších náhľadov"
+            },
+            "view_audio": "Zobraziť zvuk",
+            "view_file": "Zobraziť súbor",
+            "view_image": "Zobraziť obrázok",
+            "view_video": "Zobraziť video"
+        }
+    },
+    "user_menu": {
+        "link_new_device": "Prepojiť nové zariadenie",
+        "open_feedback": "Spätná väzba",
+        "open_home": "Domov",
+        "open_security": "Bezpečnosť a súkromie",
+        "open_settings": "Všetky nastavenia"
+    },
+    "widget": {
+        "context_menu": {
+            "move_left": "Posunúť doľava",
+            "move_right": "Posunúť doprava",
+            "remove": "Odstrániť pre všetkých",
+            "revoke": "Odvolať povolenia",
+            "screenshot": "Odfotiť",
+            "start_audio_stream": "Spustiť zvukový prenos"
         }
     }
 }

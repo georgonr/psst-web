@@ -27,6 +27,10 @@
         "yes": "Áno"
     },
     "confirm_quit": "Naozaj chcete zavrieť aplikáciu?",
+    "download": {
+        "unable_to_open_description": "Súbor sa nepodarilo otvoriť. Možno bol presunutý alebo odstránený.",
+        "unable_to_open_title": "Súbor sa nedá otvoriť"
+    },
     "edit_menu": {
         "speech": "Reč",
         "speech_start_speaking": "Spustiť nahrávanie hlasu",
@@ -54,6 +58,11 @@
         "services": "Služby",
         "unhide": "Odkryť"
     },
+    "renderer_crash": {
+        "detail": "Ak chcete pokračovať, ukončite aplikáciu a znova ju otvorte. Ak sa to opakuje, môže pomôcť reštart počítača alebo vymazanie vyrovnávacej pamäte aplikácie.",
+        "message": "%(brand)s sa niekoľkokrát zotavil z problému, ten sa však stále opakuje, preto to prestal skúšať.",
+        "title": "%(brand)s opakovane padá"
+    },
     "right_click_menu": {
         "add_to_dictionary": "Pridať do slovníka",
         "copy_email": "Kopírovať e-mailovú adresu",
@@ -63,6 +72,10 @@
         "save_image_as": "Uložiť obrázok ako...",
         "save_image_as_error_description": "Obrázok sa nepodarilo uložiť",
         "save_image_as_error_title": "Chyba pri ukladaní obrázka"
+    },
+    "save_dialog": {
+        "all_files": "Všetky súbory",
+        "named_file_type": "Súbor %(extension)s"
     },
     "store": {
         "error": {

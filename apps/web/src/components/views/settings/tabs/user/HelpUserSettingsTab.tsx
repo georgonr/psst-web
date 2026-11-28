@@ -101,16 +101,19 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
 
     /**
      * PSST: links to the source code of this build, as required by the AGPL-3.0 licence of Element.
-     * Not translated on purpose (like the credits below, it is licence-related text).
+     * The licence sentence is not translated on purpose (like the credits below, it is licence-related text);
+     * the heading is (D99).
      */
     private renderSourceCode(): JSX.Element {
         return (
-            <SettingsSubsection heading="Source code">
+            <SettingsSubsection heading={_t("setting|help_about|source_code")}>
                 <SettingsSubsectionText>
                     psst is free software based on Element, licensed under the GNU Affero General Public License v3.0.
                     <ul>
                         <li>
-                            <ExternalLink href="https://github.com/georgonr/psst">github.com/georgonr/psst</ExternalLink>
+                            <ExternalLink href="https://github.com/georgonr/psst">
+                                github.com/georgonr/psst
+                            </ExternalLink>
                         </li>
                         <li>
                             <ExternalLink href="https://github.com/georgonr/psst-web">
