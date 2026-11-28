@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { vi, describe, it, expect, afterAll, beforeEach } from "vitest";
+import { vi, describe, it, expect, afterAll, afterEach, beforeEach } from "vitest";
 import { getMockClientWithEventEmitter } from "test-utils/client";
 
 import { type EventEmitter } from "node:events";
@@ -16,7 +16,17 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { PermalinkParts } from "./PermalinkConstructor";
-import { makeRoomPermalink, makeUserPermalink, parsePermalink, RoomPermalinkCreator } from "./Permalinks";
+import {
+    getPrimaryPermalinkEntity,
+    isPermalinkHost,
+    makeGenericPermalink,
+    makeRoomPermalink,
+    makeUserPermalink,
+    parsePermalink,
+    RoomPermalinkCreator,
+    tryTransformEntityToPermalink,
+    tryTransformPermalinkToLocalHref,
+} from "./Permalinks";
 import { type IConfigOptions } from "../../IConfigOptions";
 import SdkConfig from "../../SdkConfig";
 
@@ -454,6 +464,122 @@ describe("Permalinks", function () {
             expect(parsePermalink("matrix.to/#/@user:example.com")).toEqual(
                 new PermalinkParts(null, null, "@user:example.com", null),
             );
+        });
+    });
+    describe("PSST (D111): permalink_prefix https://psst.pro", () => {
+        let restore: () => void = () => {};
+        beforeEach(() => {
+            const sdkConfigGet = SdkConfig.get;
+            const spy = vi
+                .spyOn(SdkConfig, "get")
+                .mockImplementation((key: keyof IConfigOptions, altCaseName?: string) => {
+                    if (key === "permalink_prefix") {
+                        return "https://psst.pro";
+                    } else return sdkConfigGet(key, altCaseName);
+                });
+            restore = () => spy.mockRestore();
+        });
+        afterEach(() => restore());
+
+        it("generates psst.pro user, room, event and pill links", () => {
+            mockClient.getRoom.mockReturnValue(null);
+            expect(makeUserPermalink("@alice:psst.pro")).toBe("https://psst.pro/u/@alice:psst.pro");
+            expect(makeUserPermalink("@alice:psst.pro", true)).toBe("https://psst.pro/u/@alice:psst.pro");
+            expect(makeGenericPermalink("@alice:psst.pro", true)).toBe("https://psst.pro/u/@alice:psst.pro");
+            expect(makeGenericPermalink("#general:psst.pro", true)).toBe("https://psst.pro/r/%23general:psst.pro");
+            expect(makeRoomPermalink(mockClient, "#general:psst.pro")).toBe("https://psst.pro/r/%23general:psst.pro");
+            expect(makeRoomPermalink(mockClient, "!AbCd:psst.pro")).toBe("https://psst.pro/r/!AbCd:psst.pro");
+        });
+
+        it("RoomPermalinkCreator generates psst.pro links with via for room IDs", () => {
+            const room = mockRoom("!AbCd:psst.pro", [
+                makeMemberWithPL("!AbCd:psst.pro", "@alice:psst.pro", 100),
+                makeMemberWithPL("!AbCd:psst.pro", "@bob:other.org", 0),
+            ]);
+            const creator = new RoomPermalinkCreator(room, null, false);
+            creator.load();
+            expect(creator.forRoom()).toBe("https://psst.pro/r/!AbCd:psst.pro?via=psst.pro&via=other.org");
+            expect(creator.forShareableRoom()).toBe("https://psst.pro/r/!AbCd:psst.pro?via=psst.pro&via=other.org");
+            expect(creator.forEvent("$evtId")).toBe(
+                "https://psst.pro/r/!AbCd:psst.pro/$evtId?via=psst.pro&via=other.org",
+            );
+        });
+
+        it("turns matrix: URIs into psst.pro links, never matrix.to", () => {
+            expect(tryTransformEntityToPermalink(mockClient, "matrix:u/alice:psst.pro")).toBe(
+                "https://psst.pro/u/@alice:psst.pro",
+            );
+            expect(tryTransformEntityToPermalink(mockClient, "matrix:r/general:psst.pro")).toBe(
+                "https://psst.pro/r/%23general:psst.pro",
+            );
+            expect(tryTransformEntityToPermalink(mockClient, "matrix:roomid/AbCd:psst.pro/e/evt")).toBe(
+                "https://psst.pro/r/!AbCd:psst.pro/$evt",
+            );
+            expect(tryTransformEntityToPermalink(mockClient, "@alice:psst.pro")).toBe(
+                "https://psst.pro/u/@alice:psst.pro",
+            );
+        });
+
+        it("still parses matrix.to, matrix: and old app.psst.pro links", () => {
+            expect(parsePermalink("https://matrix.to/#/@alice:psst.pro")).toEqual(
+                PermalinkParts.forUser("@alice:psst.pro"),
+            );
+            expect(parsePermalink("https://matrix.to/#/!AbCd:psst.pro/$evt?via=psst.pro")).toEqual(
+                PermalinkParts.forEvent("!AbCd:psst.pro", "$evt", ["psst.pro"]),
+            );
+            expect(parsePermalink("matrix:u/alice:psst.pro")).toEqual(PermalinkParts.forUser("@alice:psst.pro"));
+            expect(parsePermalink("https://app.psst.pro/#/room/#general:psst.pro")).toEqual(
+                PermalinkParts.forEvent("#general:psst.pro", "", []),
+            );
+            expect(parsePermalink("https://app.psst.pro/#/user/@alice:psst.pro")).toEqual(
+                PermalinkParts.forUser("@alice:psst.pro"),
+            );
+        });
+
+        it("psst.pro pages that are not user/room links are not permalinks", () => {
+            expect(parsePermalink("https://psst.pro/privacy")).toBeNull();
+        });
+    });
+
+    describe("PSST (D111): psst.pro links are handled with any permalink_prefix", () => {
+        it.each([
+            ["https://psst.pro/u/@alice:psst.pro", PermalinkParts.forUser("@alice:psst.pro")],
+            ["https://www.psst.pro/u/@alice:psst.pro", PermalinkParts.forUser("@alice:psst.pro")],
+            ["https://psst.pro/r/%23general:psst.pro", PermalinkParts.forRoom("#general:psst.pro", [])],
+            ["https://psst.pro/r/#general:psst.pro", PermalinkParts.forRoom("#general:psst.pro", [])],
+            ["https://psst.pro/r/#general:psst.pro/$evt", PermalinkParts.forEvent("#general:psst.pro", "$evt", [])],
+            [
+                "https://psst.pro/r/!AbCd:psst.pro/$evt?via=psst.pro",
+                PermalinkParts.forEvent("!AbCd:psst.pro", "$evt", ["psst.pro"]),
+            ],
+        ])("parsePermalink(%s)", (url, parts) => {
+            expect(parsePermalink(url)).toEqual(parts);
+        });
+
+        it.each([
+            ["https://psst.pro/u/@alice:psst.pro", "#/user/@alice:psst.pro"],
+            ["https://psst.pro/r/%23general:psst.pro", "#/room/#general:psst.pro"],
+            ["https://psst.pro/r/#general:psst.pro", "#/room/#general:psst.pro"],
+            ["https://psst.pro/r/!AbCd:psst.pro/$evt?via=psst.pro", "#/room/!AbCd:psst.pro/$evt?via=psst.pro"],
+            ["https://matrix.to/#/@alice:psst.pro", "#/user/@alice:psst.pro"],
+            ["https://app.psst.pro/#/room/#general:psst.pro", "#/room/#general:psst.pro"],
+            ["https://psst.pro/privacy", "https://psst.pro/privacy"],
+        ])("tryTransformPermalinkToLocalHref(%s)", (url, local) => {
+            expect(tryTransformPermalinkToLocalHref(url)).toBe(local);
+        });
+
+        it("getPrimaryPermalinkEntity", () => {
+            expect(getPrimaryPermalinkEntity("https://psst.pro/u/@alice:psst.pro")).toBe("@alice:psst.pro");
+            expect(getPrimaryPermalinkEntity("https://psst.pro/r/%23general:psst.pro")).toBe("#general:psst.pro");
+            expect(getPrimaryPermalinkEntity("https://app.psst.pro/#/user/@alice:psst.pro")).toBe("@alice:psst.pro");
+        });
+
+        it("isPermalinkHost", () => {
+            expect(isPermalinkHost("psst.pro")).toBe(true);
+            expect(isPermalinkHost("www.psst.pro")).toBe(true);
+            expect(isPermalinkHost("app.psst.pro")).toBe(true);
+            expect(isPermalinkHost("matrix.to")).toBe(true);
+            expect(isPermalinkHost("example.org")).toBe(false);
         });
     });
 });

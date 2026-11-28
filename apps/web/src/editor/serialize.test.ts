@@ -134,6 +134,32 @@ describe("editor/serialize", function () {
                 vi.mocked(SdkConfig.get).mockRestore();
             });
         });
+        describe("PSST (D111): with permalink_prefix https://psst.pro", function () {
+            const sdkConfigGet = SdkConfig.get;
+            beforeEach(() => {
+                vi.spyOn(SdkConfig, "get").mockImplementation((key: keyof IConfigOptions, altCaseName?: string) => {
+                    if (key === "permalink_prefix") {
+                        return "https://psst.pro";
+                    } else return sdkConfigGet(key, altCaseName);
+                });
+            });
+            afterEach(() => {
+                vi.mocked(SdkConfig.get).mockRestore();
+            });
+
+            it("user pill uses psst.pro", function () {
+                const pc = createPartCreator();
+                const model = new EditorModel([pc.userPill("Alice", "@alice:psst.pro")], pc);
+                const html = htmlSerializeIfNeeded(model, {});
+                expect(html).toBe('<a href="https://psst.pro/u/@alice:psst.pro">Alice</a>');
+            });
+            it("room pill uses psst.pro", function () {
+                const pc = createPartCreator();
+                const model = new EditorModel([pc.roomPill("#general:psst.pro")], pc);
+                const html = htmlSerializeIfNeeded(model, {});
+                expect(html).toBe('<a href="https://psst.pro/r/%23general:psst.pro">#general:psst.pro</a>');
+            });
+        });
     });
 
     describe("with plaintext", function () {

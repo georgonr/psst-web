@@ -192,6 +192,18 @@ describe("editor/deserialize", function () {
             expect(parts[1]).toStrictEqual({ type: "user-pill", text: "Alice", resourceId: "@alice:hs.tld" });
             expect(parts[2]).toStrictEqual({ type: "plain", text: "!" });
         });
+        // PSST (D111): psst sends mentions with psst.pro hrefs; editing such a message must give pills back.
+        it.each([
+            ["https://psst.pro/u/@alice:psst.pro", "user-pill", "Alice", "@alice:psst.pro"],
+            ["https://www.psst.pro/u/@alice:psst.pro", "user-pill", "Alice", "@alice:psst.pro"],
+            ["https://psst.pro/r/%23general:psst.pro", "room-pill", "#general:psst.pro", "#general:psst.pro"],
+            ["https://psst.pro/r/#general:psst.pro", "room-pill", "#general:psst.pro", "#general:psst.pro"],
+        ])("pill from psst.pro href %s", function (href, type, text, resourceId) {
+            const html = `Hi <a href="${href}">${text}</a>!`;
+            const parts = normalize(parseEvent(htmlMessage(html), createPartCreator()));
+            expect(parts.length).toBe(3);
+            expect(parts[1]).toStrictEqual({ type, text, resourceId });
+        });
         it("user pill with displayname containing backslash", function () {
             const html = 'Hi <a href="https://matrix.to/#/@alice:hs.tld">Alice\\</a>!';
             const parts = normalize(parseEvent(htmlMessage(html), createPartCreator()));

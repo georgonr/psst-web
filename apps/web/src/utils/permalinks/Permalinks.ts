@@ -22,6 +22,14 @@ import ElementPermalinkConstructor from "./ElementPermalinkConstructor";
 import SdkConfig from "../../SdkConfig";
 import { ELEMENT_URL_PATTERN } from "../../linkify-matrix";
 import MatrixSchemePermalinkConstructor from "./MatrixSchemePermalinkConstructor";
+import PsstPermalinkConstructor, { isPsstPermalink, isPsstPermalinkPrefix } from "./PsstPermalinkConstructor";
+
+/**
+ * PSST (D111): the psst web app's own URL. Until D111 psst's `permalink_prefix` was this URL, so Element-style
+ * links (`https://app.psst.pro/#/room/…`, `#/user/…`) exist in old messages; they keep opening locally (also in
+ * psst desktop, where `window.location` is not app.psst.pro) whatever `permalink_prefix` is now.
+ */
+export const PSST_LEGACY_APP_URL = "https://app.psst.pro";
 
 // The maximum number of servers to pick when working out which servers
 // to add to permalinks. The servers are appended as ?via=example.org
@@ -319,13 +327,16 @@ export function isPermalinkHost(host: string): boolean {
     // Always check if the permalink is a spec permalink (callers are likely to call
     // parsePermalink after this function).
     if (new MatrixToPermalinkConstructor().isPermalinkHost(host)) return true;
+    // PSST (D111): psst.pro links and old app.psst.pro links are always permalinks for psst.
+    if (new PsstPermalinkConstructor().isPermalinkHost(host)) return true;
+    if (new ElementPermalinkConstructor(PSST_LEGACY_APP_URL).isPermalinkHost(host)) return true;
     return getPermalinkConstructor().isPermalinkHost(host);
 }
 
 /**
  * Transforms an entity (permalink, room alias, user ID, etc) into a local URL
- * if possible. If it is already a permalink (matrix.to) it gets returned
- * unchanged.
+ * if possible. If it is already a permalink (an http(s) URL) it gets returned
+ * unchanged. `matrix:` URIs are converted to the configured permalink format (PSST (D111): psst.pro).
  * @param {string} entity The entity to transform.
  * @returns {string|null} The transformed permalink or null if unable.
  */
@@ -339,7 +350,21 @@ export function tryTransformEntityToPermalink(matrixClient: MatrixClient, entity
     if (entity.slice(0, 7) === "matrix:") {
         try {
             const permalinkParts = parsePermalink(entity);
-            if (permalinkParts) {
+            if (permalinkParts && isPsstPermalinkConfigured()) {
+                // PSST (D111): a matrix: URI becomes a psst.pro link, not an upstream MatrixToPermalinkConstructor one.
+                const psst = getPermalinkConstructor();
+                if (permalinkParts.roomIdOrAlias) {
+                    return permalinkParts.eventId
+                        ? psst.forEvent(
+                              permalinkParts.roomIdOrAlias,
+                              permalinkParts.eventId,
+                              permalinkParts.viaServers ?? [],
+                          )
+                        : psst.forRoom(permalinkParts.roomIdOrAlias, permalinkParts.viaServers ?? []);
+                } else if (permalinkParts.userId) {
+                    return psst.forUser(permalinkParts.userId);
+                }
+            } else if (permalinkParts) {
                 if (permalinkParts.roomIdOrAlias) {
                     const eventIdPart = permalinkParts.eventId ? `/${permalinkParts.eventId}` : "";
                     let pl = matrixtoBaseUrl + `/#/${permalinkParts.roomIdOrAlias}${eventIdPart}`;
@@ -430,13 +455,26 @@ export function getPrimaryPermalinkEntity(permalink: string): string | null {
 }
 
 /**
+ * PSST (D111): whether config `permalink_prefix` selects psst's own link format (`https://psst.pro`).
+ */
+export function isPsstPermalinkConfigured(): boolean {
+    return isPsstPermalinkPrefix(SdkConfig.get("permalink_prefix"));
+}
+
+/**
  * Returns the correct PermalinkConstructor based on permalink_prefix
  * and isPill
+ *
+ * PSST (D111): when `permalink_prefix` is `https://psst.pro` every link - including mention pills - uses the
+ * psst format; the pill renderer, the composer (deserialize) and other clients' psst builds parse it back.
  * @param {boolean} isPill Should constructed links be pillifyable.
  * @returns {string|null} The transformed permalink or null if unable.
  */
-function getPermalinkConstructor(isPill = false): PermalinkConstructor {
+export function getPermalinkConstructor(isPill = false): PermalinkConstructor {
     const elementPrefix = SdkConfig.get("permalink_prefix");
+    if (isPsstPermalinkPrefix(elementPrefix)) {
+        return new PsstPermalinkConstructor(elementPrefix);
+    }
     if (elementPrefix && elementPrefix !== matrixtoBaseUrl && !isPill) {
         return new ElementPermalinkConstructor(elementPrefix);
     }
@@ -447,13 +485,20 @@ function getPermalinkConstructor(isPill = false): PermalinkConstructor {
 export function parsePermalink(fullUrl: string): PermalinkParts | null {
     try {
         const elementPrefix = SdkConfig.get("permalink_prefix");
+        // PSST (D111): psst.pro links are parsed from the raw URL (the constructor decodes each segment itself;
+        // decoding first would turn %23 into a fragment).
+        if (isPsstPermalink(fullUrl)) {
+            return new PsstPermalinkConstructor().parsePermalink(fullUrl);
+        }
         const decodedUrl = decodeURIComponent(fullUrl);
         if (new RegExp(matrixToBaseUrlPattern, "i").test(decodedUrl)) {
             return new MatrixToPermalinkConstructor().parsePermalink(decodedUrl);
         } else if (fullUrl.startsWith("matrix:")) {
             return new MatrixSchemePermalinkConstructor().parsePermalink(fullUrl);
-        } else if (elementPrefix && fullUrl.startsWith(elementPrefix)) {
+        } else if (elementPrefix && !isPsstPermalinkPrefix(elementPrefix) && fullUrl.startsWith(elementPrefix)) {
             return new ElementPermalinkConstructor(elementPrefix).parsePermalink(fullUrl);
+        } else if (fullUrl.startsWith(`${PSST_LEGACY_APP_URL}/#/`)) {
+            return new ElementPermalinkConstructor(PSST_LEGACY_APP_URL).parsePermalink(fullUrl);
         }
     } catch (e) {
         logger.error("Failed to parse permalink", e);

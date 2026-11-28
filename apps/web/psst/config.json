@@ -11,7 +11,7 @@
     "disable_3pid_login": true,
     "force_verification": true,
     "brand": "psst",
-    "permalink_prefix": "https://app.psst.pro",
+    "permalink_prefix": "https://psst.pro",
     "web_base_url": "https://app.psst.pro/",
     "help_url": "https://github.com/georgonr/psst",
     "help_encryption_url": "https://github.com/georgonr/psst",

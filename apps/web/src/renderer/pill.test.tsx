@@ -17,6 +17,7 @@ import {
     EventType,
     PushRuleActionName,
     Room,
+    RoomMember,
     TweakName,
     type MatrixClient,
 } from "matrix-js-sdk/src/matrix";
@@ -142,6 +143,32 @@ describe("mention pills", () => {
         );
         expect(asFragment()).toMatchSnapshot();
         expect(container.querySelector(".mx_Pill.mx_AtRoomPill")?.textContent).toBe("!@room");
+    });
+
+    // PSST (D111): mentions sent by psst carry psst.pro hrefs; old ones (and other clients') matrix.to hrefs.
+    it.each([
+        "https://psst.pro/u/@alice:psst.pro",
+        "https://www.psst.pro/u/@alice:psst.pro",
+        "https://matrix.to/#/@alice:psst.pro",
+        "https://app.psst.pro/#/user/@alice:psst.pro",
+    ])("should pillify a user mention with href %s", (href) => {
+        vi.spyOn(room, "getMember").mockReturnValue(new RoomMember(roomId, "@alice:psst.pro"));
+        const { container } = renderPills(`<div><a href="${href}">Alice</a></div>`);
+        expect(container.querySelector(".mx_Pill.mx_UserPill")).not.toBeNull();
+    });
+
+    it.each([
+        "https://psst.pro/r/%23general:psst.pro",
+        "https://psst.pro/r/#general:psst.pro",
+        "https://matrix.to/#/#general:psst.pro",
+    ])("should pillify a room mention with href %s", (href) => {
+        const { container } = renderPills(`<div><a href="${href}">#general:psst.pro</a></div>`);
+        expect(container.querySelector(".mx_Pill.mx_RoomPill")).not.toBeNull();
+    });
+
+    it("should not pillify other psst.pro links", () => {
+        const { container } = renderPills(`<div><a href="https://psst.pro/privacy">privacy</a></div>`);
+        expect(container.querySelector(".mx_Pill")).toBeNull();
     });
 });
 

@@ -20,5 +20,7 @@ export const ELEMENT_URL_PATTERN = new RegExp(
         "|" +
         "(?:www\\.)?(?:riot|vector)\\.im/(?:app|beta|staging|develop)/|" +
         "(?:app|beta|staging|develop)\\.element\\.io/" +
+        // PSST (D111): psst web app links (permalink_prefix before D111), also in psst desktop.
+        "|app\\.psst\\.pro/" +
         ")(#.*)",
 );
