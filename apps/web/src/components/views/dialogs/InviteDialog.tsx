@@ -1116,14 +1116,21 @@ export default class InviteDialog extends React.PureComponent<Props, IInviteDial
      * errors from the previous iteration.
      */
     private renderSuggestions(): JSX.Element {
-        // If we're starting a DM, add a footer which showing our matrix.to link, for copying & pasting.
+        // If we're starting a DM, add a footer which showing our permalink, for copying & pasting.
+        // PSST (D111): the link is a psst.pro link; the copied text is psst's invite text with the link.
         let footer;
         if (this.props.kind === InviteKind.Dm) {
             const link = makeUserPermalink(MatrixClientPeg.safeGet().getSafeUserId());
             footer = (
                 <div className="mx_InviteDialog_footer">
                     <h3>{_t("invite|send_link_prompt")}</h3>
-                    <CopyableText getTextToCopy={() => makeUserPermalink(MatrixClientPeg.safeGet().getSafeUserId())}>
+                    <CopyableText
+                        getTextToCopy={() =>
+                            _t("invite|psst_invite_text", {
+                                link: makeUserPermalink(MatrixClientPeg.safeGet().getSafeUserId()),
+                            })
+                        }
+                    >
                         <a className="mx_InviteDialog_footer_link" href={link} onClick={this.onLinkClick}>
                             {link}
                         </a>

@@ -20,7 +20,7 @@ import {
     RoomMember,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
-import { sanitizeHtml } from "@element-hq/element-web-shared-utils";
+import { copyPlainTextToClipboard, sanitizeHtml } from "@element-hq/element-web-shared-utils";
 import { fireEvent, render, screen, waitFor } from "test-utils-rtl";
 import { flushPromisesWithFakeTimers, mkRoom, stubClient } from "test-utils";
 
@@ -41,6 +41,11 @@ import { SDKContextClass } from "../../../../contexts/SDKContextClass";
 vi.useFakeTimers({ shouldAdvanceTime: true });
 
 vi.mock("../../../../utils/Feedback");
+
+vi.mock("@element-hq/element-web-shared-utils", async () => ({
+    ...(await vi.importActual("@element-hq/element-web-shared-utils")),
+    copyPlainTextToClipboard: vi.fn().mockResolvedValue(true),
+}));
 
 vi.mock("../../../../utils/direct-messages", async () => ({
     // @ts-ignore
@@ -430,6 +435,19 @@ describe("Spotlight Dialog", () => {
             expect(options[0]).toHaveTextContent("User Alpha");
             expect(options[1]).toHaveTextContent("User Beta");
         });
+    });
+
+    it("PSST (D111): copy invite link copies the invite text with the psst.pro link", async () => {
+        SdkConfig.add({ permalink_prefix: "https://psst.pro" });
+        render(<SpotlightDialog initialFilter={Filter.People} initialText="Nobody" onFinished={() => null} />);
+        vi.advanceTimersByTime(200);
+        await flushPromisesWithFakeTimers();
+
+        fireEvent.click(document.querySelector("#mx_SpotlightDialog_button_inviteLink")!);
+        expect(copyPlainTextToClipboard).toHaveBeenCalledWith(
+            `Hi, let's talk on psst: https://psst.pro/u/${mockedClient.getUserId()}`,
+        );
+        SdkConfig.reset();
     });
 
     it("should not filter out users sent by the server even if a local suggestion gets filtered out", async () => {

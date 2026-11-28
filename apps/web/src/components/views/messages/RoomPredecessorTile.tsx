@@ -15,13 +15,12 @@ import { EventTileBubble } from "@element-hq/web-shared-components";
 
 import dis from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
-import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
+import { getPermalinkConstructor, RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { _t } from "../../../languageHandler";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
 import { useRoomState } from "../../../hooks/useRoomState";
 import SettingsStore from "../../../settings/SettingsStore";
-import MatrixToPermalinkConstructor from "../../../utils/permalinks/MatrixToPermalinkConstructor";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
 
 interface IProps {
@@ -152,11 +151,12 @@ export const RoomPredecessorTile: React.FC<IProps> = ({ mxEvent, timestamp }) =>
     }
 
     function createLinkWithoutRoom(roomId: string, viaServers: string[], eventId?: string): string {
-        const matrixToPermalinkConstructor = new MatrixToPermalinkConstructor();
+        // PSST (D111): the configured permalink format (psst.pro), not always MatrixToPermalinkConstructor.
+        const permalinkConstructor = getPermalinkConstructor(true);
         if (eventId) {
-            return matrixToPermalinkConstructor.forEvent(roomId, eventId, viaServers);
+            return permalinkConstructor.forEvent(roomId, eventId, viaServers);
         } else {
-            return matrixToPermalinkConstructor.forRoom(roomId, viaServers);
+            return permalinkConstructor.forRoom(roomId, viaServers);
         }
     }
 
@@ -171,7 +171,7 @@ export const RoomPredecessorTile: React.FC<IProps> = ({ mxEvent, timestamp }) =>
     function guessLinkForRoomId(roomId: string): string | null {
         const serverName = guessServerNameFromRoomId(roomId);
         if (serverName) {
-            return new MatrixToPermalinkConstructor().forRoom(roomId, [serverName]);
+            return getPermalinkConstructor(true).forRoom(roomId, [serverName]);
         } else {
             return null;
         }

@@ -21,6 +21,8 @@ import SettingsStore from "../../../settings/SettingsStore";
 import { ShareDialog } from "./ShareDialog";
 import { UIFeature } from "../../../settings/UIFeature";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks.ts";
+import SdkConfig from "../../../SdkConfig";
+import { type IConfigOptions } from "../../../IConfigOptions";
 
 vi.mock("@element-hq/element-web-shared-utils", async () => ({
     ...(await vi.importActual("@element-hq/element-web-shared-utils")),
@@ -107,6 +109,52 @@ describe("ShareDialog", () => {
         // Click on the checkbox to link to the room
         await userEvent.click(screen.getByRole("checkbox", { name: "Link to selected message" }));
         expect(screen.getByText("https://matrix.to/#/!1:example.org")).toBeInTheDocument();
+    });
+
+    describe("PSST (D111): permalink_prefix https://psst.pro", () => {
+        beforeEach(() => {
+            const sdkConfigGet = SdkConfig.get;
+            vi.spyOn(SdkConfig, "get").mockImplementation((key: keyof IConfigOptions, altCaseName?: string) => {
+                if (key === "permalink_prefix") return "https://psst.pro";
+                return sdkConfigGet(key, altCaseName);
+            });
+        });
+
+        it("shares a user as a psst.pro link", async () => {
+            renderComponent(getRoomMember());
+            expect(screen.getByText("https://psst.pro/u/@alice:example.org")).toBeInTheDocument();
+            await userEvent.click(screen.getByRole("button", { name: "Copy link" }));
+            expect(copyPlainTextToClipboard).toHaveBeenCalledWith("https://psst.pro/u/@alice:example.org");
+        });
+
+        it("shares a room and its most recent message as psst.pro links", async () => {
+            vi.spyOn(room.getLiveTimeline(), "getEvents").mockReturnValue([new MatrixEvent({ event_id: "$eventId" })]);
+            renderComponent(room);
+            expect(screen.getByText("https://psst.pro/r/!1:example.org")).toBeInTheDocument();
+            await userEvent.click(screen.getByRole("checkbox", { name: "Link to most recent message" }));
+            expect(screen.getByText("https://psst.pro/r/!1:example.org/$eventId")).toBeInTheDocument();
+        });
+
+        it("shares a room with a canonical alias as a psst.pro alias link", () => {
+            vi.spyOn(room, "getCanonicalAlias").mockReturnValue("#general:example.org");
+            renderComponent(room);
+            expect(screen.getByText("https://psst.pro/r/%23general:example.org")).toBeInTheDocument();
+        });
+
+        it("shares a message as a psst.pro link", async () => {
+            const matrixEvent = new MatrixEvent({ event_id: "$eventId" });
+            render(
+                <ShareDialog
+                    target={matrixEvent}
+                    permalinkCreator={new RoomPermalinkCreator(room)}
+                    onFinished={vi.fn()}
+                />,
+                withClientContextRenderOptions(client),
+            );
+            expect(screen.getByText("https://psst.pro/r/!1:example.org/$eventId")).toBeInTheDocument();
+            await userEvent.click(screen.getByRole("button", { name: "Copy link" }));
+            expect(copyPlainTextToClipboard).toHaveBeenCalledWith("https://psst.pro/r/!1:example.org/$eventId");
+        });
     });
 
     it("should change the copy button text when clicked", async () => {

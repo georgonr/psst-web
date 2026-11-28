@@ -1404,6 +1404,7 @@
             "dont_close": "Nezatvárajte aplikáciu, kým nie je proces dokončený.",
             "preparing": "Príprava pozvánok..."
         },
+        "psst_invite_text": "Ahoj, porozprávajme sa na psst: %(link)s",
         "recents_section": "Nedávne konverzácie",
         "room_failed_partial_description": "Ostatným sme pozvánky poslali, no týchto ľudí sa pozvať nepodarilo.",
         "room_failed_partial_reason": "%(reason)s:",

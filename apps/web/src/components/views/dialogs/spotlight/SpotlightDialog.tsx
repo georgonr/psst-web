@@ -979,7 +979,8 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                         className="mx_SpotlightDialog_inviteLink"
                         onClick={() => {
                             setInviteLinkCopied(true);
-                            void copyPlainTextToClipboard(ownInviteLink);
+                            // PSST (D111): psst's invite text with the psst.pro link
+                            void copyPlainTextToClipboard(_t("invite|psst_invite_text", { link: ownInviteLink }));
                         }}
                         onTooltipOpenChange={(open) => {
                             if (!open) setInviteLinkCopied(false);

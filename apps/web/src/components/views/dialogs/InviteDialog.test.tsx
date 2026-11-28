@@ -38,6 +38,7 @@ import { SDKContextClass } from "../../../contexts/SDKContextClass";
 import { type IProfileInfo } from "../../../hooks/useProfileInfo";
 import { DirectoryMember, startDmOnFirstMessage } from "../../../utils/direct-messages";
 import { MatrixClientPeg } from "../../../MatrixClientPeg.ts";
+import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
 
 const mockGetAccessToken = vi.fn().mockResolvedValue("getAccessToken");
 vi.mock("../../../IdentityAuthClient", () => ({
@@ -54,6 +55,10 @@ vi.mock("../../../utils/direct-messages", async () => ({
 }));
 
 vi.mock("../../../dispatcher/dispatcher");
+vi.mock("@element-hq/element-web-shared-utils", async () => ({
+    ...(await vi.importActual("@element-hq/element-web-shared-utils")),
+    copyPlainTextToClipboard: vi.fn().mockResolvedValue(true),
+}));
 
 vi.mock("lodash", async () => ({
     ...(await vi.importActual("lodash")),
@@ -210,6 +215,15 @@ describe("InviteDialog", () => {
 
     afterAll(() => {
         vi.restoreAllMocks();
+    });
+
+    it("PSST (D111): the DM footer shows the psst.pro link and copies the invite text", async () => {
+        SdkConfig.add({ permalink_prefix: "https://psst.pro" });
+        const { container } = render(<InviteDialog kind={InviteKind.Dm} onFinished={vi.fn()} />);
+        const ownLink = `https://psst.pro/u/${mockClient.getSafeUserId()}`;
+        expect(screen.getByText(ownLink)).toHaveAttribute("href", ownLink);
+        fireEvent.click(container.querySelector(".mx_InviteDialog_footer .mx_CopyableText_copyButton")!);
+        expect(copyPlainTextToClipboard).toHaveBeenCalledWith(`Hi, let's talk on psst: ${ownLink}`);
     });
 
     it("should label with space name", () => {

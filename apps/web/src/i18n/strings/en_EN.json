@@ -1409,6 +1409,7 @@
             "dont_close": "Do not close the app until finished.",
             "preparing": "Preparing invitations..."
         },
+        "psst_invite_text": "Hi, let's talk on psst: %(link)s",
         "recents_section": "Recent Conversations",
         "room_failed_partial_description": "We sent the others, but could not invite the people below.",
         "room_failed_partial_reason": "%(reason)s:",
