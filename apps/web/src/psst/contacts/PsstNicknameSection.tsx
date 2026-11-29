@@ -67,7 +67,8 @@ export function PsstNicknameSection({ member }: { member: RoomMember | User }): 
     const original = (member as RoomMember).rawDisplayName ?? (member as User).rawDisplayName ?? null;
 
     const onEdit = (): void => {
-        Modal.createDialog(TextInputDialog, {
+        // Modal.createDialog replaces a caller's onFinished, so the result is read from `finished`.
+        const { finished } = Modal.createDialog(TextInputDialog, {
             title: _t("psst_contacts|edit_name"),
             description: <p>{_t("psst_contacts|editor_hint")}</p>,
             value: nickname ?? "",
@@ -83,9 +84,9 @@ export function PsstNicknameSection({ member }: { member: RoomMember | User }): 
                           feedback: _t("psst_contacts|too_long", { max: PSST_NICKNAME_MAX_LENGTH }),
                       }
                     : { valid: true },
-            onFinished: (ok?: boolean, text?: string | void) => {
-                if (ok) void psstNicknameSync?.setNickname(member.userId, (text as string) || null);
-            },
+        });
+        void finished.then(([ok, text]) => {
+            if (ok) void psstNicknameSync?.setNickname(member.userId, typeof text === "string" && text ? text : null);
         });
     };
     const onRestore = (): void => {

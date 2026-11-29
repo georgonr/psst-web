@@ -15,7 +15,7 @@ import DialogButtons from "../../components/views/elements/DialogButtons";
 import Field from "../../components/views/elements/Field";
 import StyledCheckbox from "../../components/views/elements/StyledCheckbox";
 import AccessibleButton from "../../components/views/elements/AccessibleButton";
-import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
+import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { checklistContent, makeChecklist, PSST_CHECKLIST_MAX_ITEMS } from "./checklist";
 
 interface Props {
@@ -27,7 +27,8 @@ interface Props {
 
 /** PSST (R-2612, L2-08): "New checklist" — title, items, "Others can add items". */
 export function PsstChecklistDialog({ room, threadId, onFinished }: Props): JSX.Element {
-    const client = useMatrixClientContext();
+    // Modal.createDialog renders this outside MatrixClientContext (BaseDialog only provides it to its children).
+    const client = MatrixClientPeg.safeGet();
     const [title, setTitle] = useState("");
     const [items, setItems] = useState<{ key: number; text: string }[]>([
         { key: 0, text: "" },

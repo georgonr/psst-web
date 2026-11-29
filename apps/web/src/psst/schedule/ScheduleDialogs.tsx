@@ -202,14 +202,15 @@ export function ScheduledMessagesDialog({ room, onFinished }: ListProps): JSX.El
         if (target) Modal.createDialog(ScheduleMessageDialog, { room: target, existing: message });
     };
     const onCancel = (message: ScheduledMessage): void => {
-        Modal.createDialog(QuestionDialog, {
+        // Modal.createDialog replaces a caller's onFinished, so the answer is read from `finished`.
+        const { finished } = Modal.createDialog(QuestionDialog, {
             title: _t("psst_schedule|cancel_message"),
             description: _t("psst_schedule|cancel_confirm"),
             button: _t("psst_schedule|cancel_message"),
             danger: true,
-            onFinished: (ok?: boolean) => {
-                if (ok) void engine?.cancel(message.id);
-            },
+        });
+        void finished.then(([ok]) => {
+            if (ok) void engine?.cancel(message.id);
         });
     };
 

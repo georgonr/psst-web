@@ -12,7 +12,7 @@ import BaseDialog from "../../components/views/dialogs/BaseDialog";
 import DialogButtons from "../../components/views/elements/DialogButtons";
 import Field from "../../components/views/elements/Field";
 import StyledRadioGroup from "../../components/views/elements/StyledRadioGroup";
-import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
+import { MatrixClientPeg } from "../../MatrixClientPeg";
 import dis from "../../dispatcher/dispatcher";
 import { Action } from "../../dispatcher/actions";
 import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload";
@@ -37,7 +37,8 @@ interface Props {
  * encrypted discussion group and links them.
  */
 export function PsstChannelCreateDialog({ onFinished }: Props): JSX.Element {
-    const client = useMatrixClientContext();
+    // Modal.createDialog renders this outside MatrixClientContext (BaseDialog only provides it to its children).
+    const client = MatrixClientPeg.safeGet();
     const [name, setName] = useState("");
     const [topic, setTopic] = useState("");
     const [access, setAccess] = useState<PsstChannelAccess>("public_link");
