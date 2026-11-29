@@ -149,6 +149,53 @@ exports[`<UserInfo /> > with crypto enabled > renders <BasicUserInfo /> 1`] = `
         </div>
       </div>
       <div
+        class="mx_UserInfo_container psst_NicknameSection"
+      >
+        <h2>
+          Custom name
+        </h2>
+        <dl
+          class="psst_NicknameSection_list"
+        >
+          <dt>
+            Your name for them
+          </dt>
+          <dd>
+            Not set
+          </dd>
+          <dt>
+            Original name
+          </dt>
+          <dd>
+            @user:example.com
+          </dd>
+          <dt>
+            Matrix ID
+          </dt>
+          <dd>
+            @user:example.com
+          </dd>
+        </dl>
+        <div
+          class="psst_NicknameSection_buttons"
+        >
+          <div
+            aria-disabled="true"
+            class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary_outline mx_AccessibleButton_disabled"
+            disabled=""
+            role="button"
+            tabindex="0"
+          >
+            Edit name
+          </div>
+        </div>
+        <p
+          class="psst_hint"
+        >
+          Only you see this name — in your chats, messages, member lists and search. It is stored end-to-end encrypted in a private room that only your devices can read; the server never sees it. On this device it is kept only in memory and read again from that room at every start.
+        </p>
+      </div>
+      <div
         class="mx_UserInfo_container"
       >
         <button
@@ -457,6 +504,53 @@ exports[`<UserInfo /> > with crypto enabled > should render a deactivate button 
             )
           </p>
         </div>
+      </div>
+      <div
+        class="mx_UserInfo_container psst_NicknameSection"
+      >
+        <h2>
+          Custom name
+        </h2>
+        <dl
+          class="psst_NicknameSection_list"
+        >
+          <dt>
+            Your name for them
+          </dt>
+          <dd>
+            Not set
+          </dd>
+          <dt>
+            Original name
+          </dt>
+          <dd>
+            @user:example.com
+          </dd>
+          <dt>
+            Matrix ID
+          </dt>
+          <dd>
+            @user:example.com
+          </dd>
+        </dl>
+        <div
+          class="psst_NicknameSection_buttons"
+        >
+          <div
+            aria-disabled="true"
+            class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary_outline mx_AccessibleButton_disabled"
+            disabled=""
+            role="button"
+            tabindex="0"
+          >
+            Edit name
+          </div>
+        </div>
+        <p
+          class="psst_hint"
+        >
+          Only you see this name — in your chats, messages, member lists and search. It is stored end-to-end encrypted in a private room that only your devices can read; the server never sees it. On this device it is kept only in memory and read again from that room at every start.
+        </p>
       </div>
       <div
         class="mx_UserInfo_container"

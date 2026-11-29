@@ -27,6 +27,7 @@ import PosthogTrackers from "../../../PosthogTrackers";
 import { UserInfoHeaderView } from "./user_info/UserInfoHeaderView";
 import { UserInfoBasicView } from "./user_info/UserInfoBasicView";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { PsstNicknameSection } from "../../../psst/contacts/PsstNicknameSection";
 
 export interface IDevice extends Device {
     ambiguous?: boolean;
@@ -195,7 +196,13 @@ const UserInfo: React.FC<IProps> = ({ user, room, onClose, phase = RightPanelPha
     let content: JSX.Element | undefined;
     switch (phase) {
         case RightPanelPhases.MemberInfo:
-            content = <UserInfoBasicView room={room!} member={member} />;
+            content = (
+                <>
+                    {/* PSST (R-2612, L2-19): my own custom name for this person */}
+                    {member.userId !== sdkContext.client?.getUserId() && <PsstNicknameSection member={member} />}
+                    <UserInfoBasicView room={room!} member={member} />
+                </>
+            );
             break;
         case RightPanelPhases.EncryptionPanel:
             classes.push("mx_UserInfo_smallAvatar");

@@ -1928,6 +1928,27 @@
         "tray_description": "psst stays in the notification area next to the clock and keeps receiving messages and calls.",
         "tray_description_mac": "psst keeps receiving messages and calls after you close its window."
     },
+    "psst_contacts": {
+        "custom_name": "Your name for them",
+        "edit_name": "Edit name",
+        "editor_hint": "Nobody else will see this name. Leave it empty to use the original name.",
+        "editor_placeholder": "e.g. Johnny",
+        "editor_save": "Save",
+        "original_name": "Original name",
+        "original_name_none": "Not set",
+        "restore_name": "Restore original name",
+        "section_footer": "Only you see this name — in your chats, messages, member lists and search. It is stored end-to-end encrypted in a private room that only your devices can read; the server never sees it. On this device it is kept only in memory and read again from that room at every start.",
+        "section_title": "Custom name",
+        "status_failed": "Syncing failed, %(brand)s will try again.",
+        "status_pending": "Saved in this window, waiting to sync with your other devices. Keep %(brand)s open until it is synced.",
+        "status_syncing": "Syncing…",
+        "status_waiting_for_keys": "Your custom names from other devices can't be decrypted here yet (the keys are still arriving). %(brand)s will try again.",
+        "store_notice_body": "%(brand)s: private settings (contact names). This encrypted message is meant only for your own devices.",
+        "store_room_name": "%(brand)s: private settings",
+        "store_room_topic": "Private encrypted room of %(brand)s for your own settings (custom contact names). Only you are in it. Please don't leave it, or your other devices lose the names.",
+        "too_long": "A name can have at most %(max)s characters.",
+        "user_id": "Matrix ID"
+    },
     "psst_location": {
         "permission_explanation": "psst uses your location only when you send it to a chat or start live sharing. Only the people in the chat can see it; in encrypted chats it is encrypted."
     },

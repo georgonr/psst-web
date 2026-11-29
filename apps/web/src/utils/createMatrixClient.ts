@@ -27,6 +27,7 @@ import IdentityAuthClient from "../IdentityAuthClient";
 import { _t } from "../languageHandler";
 import { formatList } from "./FormattingUtils";
 import { persistTokens } from "./tokens/tokens.ts";
+import { PsstNicknameStore } from "../psst/contacts/nicknameStore";
 
 const localStorage = window.localStorage;
 
@@ -88,9 +89,14 @@ function inviteeNamesToRoomName(names: string[], count: number): string {
     });
 }
 
-function roomNameGenerator(_: string, state: RoomNameState): string | null {
+function roomNameGenerator(roomId: string, state: RoomNameState): string | null {
     switch (state.type) {
         case RoomNameType.Generated:
+            // PSST (R-2612, L2-19): a 1:1 DM without a room name shows my custom name of the other person
+            if (!state.subtype && roomId) {
+                const nickname = PsstNicknameStore.instance.dmName(roomId);
+                if (nickname) return nickname;
+            }
             switch (state.subtype) {
                 case "Inviting":
                     return inviteeNamesToRoomName(state.names, state.count);

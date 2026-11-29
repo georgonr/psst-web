@@ -1911,6 +1911,27 @@
         "tray_description": "psst ostane v oblasti oznámení pri hodinách a ďalej prijíma správy a hovory.",
         "tray_description_mac": "psst prijíma správy a hovory aj po zatvorení okna."
     },
+    "psst_contacts": {
+        "custom_name": "Vaše meno pre kontakt",
+        "edit_name": "Upraviť meno",
+        "editor_hint": "Toto meno nikto iný neuvidí. Ak pole necháte prázdne, použije sa pôvodné meno.",
+        "editor_placeholder": "napr. Janko",
+        "editor_save": "Uložiť",
+        "original_name": "Pôvodné meno",
+        "original_name_none": "Nenastavené",
+        "restore_name": "Obnoviť pôvodné meno",
+        "section_footer": "Toto meno vidíte len vy – v zozname konverzácií, v správach, v zoznamoch členov a vo vyhľadávaní. Ukladá sa šifrovane (end-to-end) v súkromnej miestnosti, ktorú prečítajú len vaše zariadenia; server ho nevidí. V tomto zariadení sa drží len v pamäti a pri každom spustení sa znova načíta z tej miestnosti.",
+        "section_title": "Vlastné meno",
+        "status_failed": "Synchronizácia zlyhala, %(brand)s to skúsi znova.",
+        "status_pending": "Uložené v tomto okne, čaká na synchronizáciu s ďalšími zariadeniami. Nechajte %(brand)s otvorenú, kým sa to nesynchronizuje.",
+        "status_syncing": "Synchronizuje sa…",
+        "status_waiting_for_keys": "Vlastné mená z iných zariadení sa tu zatiaľ nedajú dešifrovať (kľúče sa ešte načítavajú). %(brand)s to skúsi znova.",
+        "store_notice_body": "%(brand)s: súkromné nastavenia (kontaktné mená). Táto šifrovaná správa je určená len pre vaše zariadenia.",
+        "store_room_name": "%(brand)s: súkromné nastavenia",
+        "store_room_topic": "Súkromná šifrovaná miestnosť aplikácie %(brand)s pre vaše vlastné nastavenia (kontaktné mená). Ste v nej len vy. Neopúšťajte ju, inak vaše ďalšie zariadenia mená stratia.",
+        "too_long": "Meno môže mať najviac %(max)s znakov.",
+        "user_id": "Matrix ID"
+    },
     "psst_location": {
         "permission_explanation": "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. Vidia ju len účastníci rozhovoru; v šifrovaných rozhovoroch je šifrovaná."
     },
