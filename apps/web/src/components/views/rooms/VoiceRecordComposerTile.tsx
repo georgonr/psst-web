@@ -10,7 +10,7 @@ import React, { type ReactNode } from "react";
 import { MediaBody } from "@element-hq/web-shared-components";
 import { type Room, type IEventRelation, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
-import { DeleteIcon, StopSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { CropIcon, DeleteIcon, StopSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { _t } from "../../../languageHandler";
 import { RecordingState } from "../../../audio/VoiceRecording";
@@ -36,6 +36,7 @@ import RoomContext from "../../../contexts/RoomContext";
 import { type IUpload, type VoiceMessageRecording } from "../../../audio/VoiceMessageRecording";
 import { createVoiceMessageContent } from "../../../utils/createVoiceMessageContent";
 import AccessibleButton from "../elements/AccessibleButton";
+import VoiceTrimDialog from "../../../psst/media/VoiceTrimDialog";
 
 interface IProps {
     room: Room;
@@ -47,6 +48,8 @@ interface IState {
     recorder?: VoiceMessageRecording;
     recordingPhase?: RecordingState;
     didUploadFail?: boolean;
+    /** PSST (R-2612, L2-07): bumped after a trim so the preview player loads the trimmed copy */
+    psstTrimGeneration?: number;
 }
 
 /**
@@ -155,6 +158,16 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
         this.setState({ recorder: undefined, recordingPhase: undefined, didUploadFail: false });
     }
 
+    /** PSST (R-2612, L2-07): trim the recorded voice message before sending (min. 1 s, same event format). */
+    private onPsstTrim = async (): Promise<void> => {
+        const recorder = this.state.recorder;
+        if (!recorder || recorder.isRecording) return;
+        PlaybackManager.instance.pauseAllExcept();
+        const { finished } = Modal.createDialog(VoiceTrimDialog, { recording: recorder });
+        const [trimmed] = await finished;
+        if (trimmed) this.setState({ psstTrimGeneration: (this.state.psstTrimGeneration ?? 0) + 1 });
+    };
+
     private onCancel = async (): Promise<void> => {
         await this.disposeRecording();
     };
@@ -227,7 +240,13 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
         if (!this.state.recorder) return null; // no recorder means we're not recording: no waveform
 
         if (this.state.recordingPhase !== RecordingState.Started) {
-            return <RecordingPlayback playback={this.state.recorder.getPlayback()} layout={PlaybackLayout.Composer} />;
+            return (
+                <RecordingPlayback
+                    key={this.state.psstTrimGeneration ?? 0}
+                    playback={this.state.recorder.getPlayback()}
+                    layout={PlaybackLayout.Composer}
+                />
+            );
         }
 
         // only other UI is the recording-in-progress UI
@@ -297,10 +316,28 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
             );
         }
 
+        let psstTrimButton;
+        if (
+            this.state.recorder &&
+            this.state.recordingPhase === RecordingState.Ended &&
+            this.state.recorder.durationSeconds > 1
+        ) {
+            psstTrimButton = (
+                <AccessibleButton
+                    className="mx_VoiceRecordComposerTile_delete"
+                    title={_t("psst_media|voice_trim_title")}
+                    onClick={this.onPsstTrim}
+                >
+                    <CropIcon />
+                </AccessibleButton>
+            );
+        }
+
         return (
             <>
                 {uploadIndicator}
                 {deleteButton}
+                {psstTrimButton}
                 {stopBtn}
                 {this.renderWaveformArea()}
             </>

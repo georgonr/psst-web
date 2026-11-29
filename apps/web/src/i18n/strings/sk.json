@@ -1985,6 +1985,29 @@
     "psst_location": {
         "permission_explanation": "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. Vidia ju len účastníci rozhovoru; v šifrovaných rozhovoroch je šifrovaná."
     },
+    "psst_media": {
+        "round_video": "Okrúhla videospráva",
+        "round_video_camera_unavailable": "Kamera nie je dostupná",
+        "round_video_hold_hint": "Podržaním tlačidla nahrávate (najviac %(seconds)s s), pustením nahrávanie ukončíte. Klávesnicou: medzerník spustí aj zastaví.",
+        "round_video_new": "Okrúhla videospráva",
+        "round_video_permission_denied": "V nastaveniach prehliadača alebo systému povoľte aplikácii %(brand)s prístup ku kamere a mikrofónu.",
+        "round_video_preview": "Ukážka (%(duration)s). Odošlite ju alebo nahrajte znova.",
+        "round_video_record_a11y": "Nahrávať (podržte)",
+        "round_video_recording": "Nahráva sa %(elapsed)s / %(max)s",
+        "round_video_retake": "Nahrať znova",
+        "round_video_send": "Odoslať",
+        "round_video_too_large": "Video je väčšie, než server povoľuje.",
+        "round_video_unsupported": "Tento prehliadač nevie nahrávať video MP4 (H.264), ktoré prehrajú všetky zariadenia psst. Okrúhle videosprávy sa tu len zobrazujú; nahrajte ich v desktopovej %(brand)s, v aktuálnom Chrome / Edge / Safari alebo v telefóne.",
+        "voice_trim_apply": "Orezať",
+        "voice_trim_end_a11y": "Koniec výberu",
+        "voice_trim_failed": "Hlasovú správu sa nepodarilo orezať.",
+        "voice_trim_hint": "Posunutím začiatku a konca ponecháte len časť, ktorú chcete odoslať.",
+        "voice_trim_length": "Dĺžka %(length)s",
+        "voice_trim_play": "Prehrať výber",
+        "voice_trim_start_a11y": "Začiatok výberu",
+        "voice_trim_stop": "Zastaviť",
+        "voice_trim_title": "Orezať hlasovú správu"
+    },
     "psst_room_privacy": {
         "read_only": "Zmeniť to môžu len členovia, ktorí smú meniť nastavenia tohto rozhovoru.",
         "retention_1d": "1 deň",

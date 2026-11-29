@@ -591,6 +591,8 @@ export default class ContentMessages {
         matrixClient: MatrixClient,
         replyToEvent: MatrixEvent | undefined,
         promBefore?: Promise<any>,
+        // PSST (R-2612, L2-06): extra content / info keys (round video: `eu.macet.psst.round_video`, `info.circle`)
+        psstExtras?: { content?: Record<string, unknown>; info?: Record<string, unknown> },
     ): Promise<void> {
         const fileName = file.name || _t("common|attachment");
         const content: Omit<MediaEventContent, "info"> & { info: Partial<MediaEventInfo> } = {
@@ -664,6 +666,9 @@ export default class ContentMessages {
             } else {
                 content.msgtype = MsgType.File;
             }
+
+            if (psstExtras?.info) Object.assign(content.info, psstExtras.info);
+            if (psstExtras?.content) Object.assign(content, psstExtras.content);
 
             if (upload.cancelled) throw new UploadCanceledError();
             const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);

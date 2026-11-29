@@ -2002,6 +2002,29 @@
     "psst_location": {
         "permission_explanation": "psst uses your location only when you send it to a chat or start live sharing. Only the people in the chat can see it; in encrypted chats it is encrypted."
     },
+    "psst_media": {
+        "round_video": "Round video",
+        "round_video_camera_unavailable": "Camera not available",
+        "round_video_hold_hint": "Hold the button to record (up to %(seconds)s s), release to stop. With the keyboard: Space starts and stops.",
+        "round_video_new": "Round video",
+        "round_video_permission_denied": "Allow camera and microphone access for %(brand)s in the browser or system settings.",
+        "round_video_preview": "Preview (%(duration)s). Send it or record again.",
+        "round_video_record_a11y": "Record (hold)",
+        "round_video_recording": "Recording %(elapsed)s / %(max)s",
+        "round_video_retake": "Record again",
+        "round_video_send": "Send",
+        "round_video_too_large": "The video is larger than the server allows.",
+        "round_video_unsupported": "This browser can't record MP4 (H.264) video, which all psst devices can play. Here round videos are only shown; record them in %(brand)s desktop, a current Chrome / Edge / Safari or on your phone.",
+        "voice_trim_apply": "Trim",
+        "voice_trim_end_a11y": "End of selection",
+        "voice_trim_failed": "The voice message could not be trimmed.",
+        "voice_trim_hint": "Move the start and the end to keep only the part you want to send.",
+        "voice_trim_length": "Length %(length)s",
+        "voice_trim_play": "Play selection",
+        "voice_trim_start_a11y": "Start of selection",
+        "voice_trim_stop": "Stop",
+        "voice_trim_title": "Trim voice message"
+    },
     "psst_room_privacy": {
         "read_only": "Only members who may change this chat's settings can change this.",
         "retention_1d": "1 day",

@@ -29,6 +29,8 @@ export class VoiceMessageRecording implements IDestroyable {
     private lastUpload?: IUpload;
     private buffer = new Uint8Array(0); // use this.audioBuffer to access
     private playback?: Playback;
+    /** PSST (R-2612, L2-07): a trimmed recording replaces the recorded one (duration + waveform from the cut). */
+    private psstTrimmed?: { durationSeconds: number; amplitudes: number[] };
 
     public constructor(
         private matrixClient: MatrixClient,
@@ -82,7 +84,7 @@ export class VoiceMessageRecording implements IDestroyable {
      */
     public getPlayback(): Playback {
         this.playback = Singleflight.for(this, "playback").do(() => {
-            return new Playback(this.audioBuffer.buffer, this.voiceRecording.amplitudes); // cast to ArrayBuffer proper;
+            return new Playback(this.audioBuffer.buffer, this.amplitudes); // cast to ArrayBuffer proper;
         });
         return this.playback;
     }
@@ -113,7 +115,30 @@ export class VoiceMessageRecording implements IDestroyable {
     }
 
     public get durationSeconds(): number {
-        return this.voiceRecording.durationSeconds;
+        return this.psstTrimmed?.durationSeconds ?? this.voiceRecording.durationSeconds;
+    }
+
+    /** The loudness samples of the recording (of the trimmed part after a trim). */
+    public get amplitudes(): number[] {
+        return this.psstTrimmed?.amplitudes ?? this.voiceRecording.amplitudes;
+    }
+
+    /** The recorded Ogg Opus bytes (a copy). */
+    public get psstRecordedData(): Uint8Array<ArrayBuffer> {
+        return this.audioBuffer;
+    }
+
+    /**
+     * PSST (R-2612, L2-07): replaces the recording with its trimmed copy before sending. Only allowed before the
+     * upload; the playback is rebuilt from the new bytes.
+     */
+    public psstReplaceWithTrimmed(data: Uint8Array, durationSeconds: number, amplitudes: number[]): void {
+        if (this.lastUpload) throw new Error("Recording already uploaded");
+        this.playback?.destroy();
+        this.playback = undefined;
+        Singleflight.forgetAllFor(this);
+        this.buffer = new Uint8Array(data);
+        this.psstTrimmed = { durationSeconds, amplitudes };
     }
 
     public get contentType(): string {
