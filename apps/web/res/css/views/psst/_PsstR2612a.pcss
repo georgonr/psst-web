@@ -1,0 +1,273 @@
+/*
+Copyright 2026 MACET, s.r.o. (psst)
+
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/* PSST (R-2612): channels, topics, checklists, Saved, folders, no forwarding */
+
+.mx_PsstHint {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_PsstError {
+    color: var(--cpd-color-text-critical-primary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+/* Tabs (folders above the room list, topics above the timeline) */
+.mx_PsstFolderTabs,
+.mx_PsstTopicTabs {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--cpd-space-1x) var(--cpd-space-3x);
+}
+
+.mx_PsstTopicTabs {
+    border-bottom: 1px solid var(--cpd-color-border-interactive-secondary);
+}
+
+.mx_PsstTab {
+    flex: 0 0 auto;
+    padding: var(--cpd-space-1x) var(--cpd-space-3x);
+    border-radius: 99px;
+    font: var(--cpd-font-body-sm-medium);
+    color: var(--cpd-color-text-secondary);
+    background-color: var(--cpd-color-bg-subtle-secondary);
+    white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &.mx_PsstSelected {
+        color: var(--cpd-color-text-on-solid-primary);
+        background-color: var(--cpd-color-bg-action-primary-rest);
+    }
+
+    &.mx_PsstTab_closed {
+        opacity: 0.7;
+    }
+}
+
+.mx_PsstTab_count {
+    margin-inline-start: var(--cpd-space-1x);
+    padding: 0 var(--cpd-space-1x);
+    border-radius: 99px;
+    font: var(--cpd-font-body-xs-semibold);
+    background-color: var(--cpd-color-bg-critical-primary);
+    color: var(--cpd-color-text-on-solid-primary);
+}
+
+.mx_PsstFolderTabs_spacer {
+    flex: 1 1 auto;
+}
+
+.mx_PsstIconButton {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--cpd-color-icon-secondary);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+/* Saved row (until the Saved room exists) */
+.mx_PsstSavedRow {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    margin: 0 var(--cpd-space-3x) var(--cpd-space-1x);
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
+    border-radius: 12px;
+    background-color: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_PsstSavedRow_icon {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    color: var(--cpd-color-icon-accent-primary);
+}
+
+.mx_PsstSavedRow_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mx_PsstSavedRow_title {
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_PsstSavedRow_subtitle {
+    font: var(--cpd-font-body-xs-regular);
+    color: var(--cpd-color-text-secondary);
+}
+
+/* Channel / discussion banner */
+.mx_PsstRoomBanner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    border-bottom: 1px solid var(--cpd-color-border-interactive-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_PsstRoomBanner_title {
+    font: var(--cpd-font-body-sm-semibold);
+}
+
+.mx_PsstRoomBanner_text {
+    color: var(--cpd-color-text-secondary);
+}
+
+/* Under a channel post */
+.mx_PsstChannelPostFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    margin-top: var(--cpd-space-1x);
+}
+
+.mx_PsstChannelPostFooter_reaction {
+    padding: 0 var(--cpd-space-2x);
+    border-radius: 99px;
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    font: var(--cpd-font-body-sm-regular);
+    line-height: 24px;
+
+    &.mx_PsstSelected {
+        border-color: var(--cpd-color-border-accent-subtle);
+        background-color: var(--cpd-color-bg-accent-subtle);
+    }
+}
+
+.mx_PsstChannelPostFooter_comments {
+    margin-inline-start: var(--cpd-space-2x);
+    font: var(--cpd-font-body-sm-semibold);
+}
+
+/* Checklist message */
+.mx_PsstChecklist {
+    min-width: 220px;
+    max-width: 480px;
+}
+
+.mx_PsstChecklist_header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--cpd-space-3x);
+    margin-bottom: var(--cpd-space-1x);
+}
+
+.mx_PsstChecklist_title {
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_PsstChecklist_progress {
+    font: var(--cpd-font-body-sm-regular);
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_PsstChecklist_items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mx_PsstChecklist_item {
+    padding: var(--cpd-space-1x) 0;
+}
+
+.mx_PsstChecklist_done {
+    text-decoration: line-through;
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_PsstChecklist_detail {
+    margin-inline-start: 28px;
+    font: var(--cpd-font-body-xs-regular);
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_PsstChecklist_addForm {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_PsstChecklist_addInput {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mx_PsstChecklistDialog_item,
+.mx_PsstFolderEditorDialog_name {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+
+    .mx_Field {
+        flex: 1 1 auto;
+    }
+}
+
+.mx_PsstFolderEditorDialog_emoji.mx_Field {
+    flex: 0 0 80px;
+}
+
+.mx_PsstFolderEditorDialog_chats,
+.mx_PsstFoldersDialog_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 260px;
+    overflow-y: auto;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        padding: var(--cpd-space-1x) 0;
+    }
+}
+
+.mx_PsstFolderEditorDialog_chatName,
+.mx_PsstFoldersDialog_title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* No forwarding: the notice in the message menu, and no text selection in the timeline (the copy restriction) */
+.mx_PsstNoForwardMenuNotice {
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
+    max-width: 260px;
+    font: var(--cpd-font-body-xs-regular);
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_RoomView_body:has(.mx_PsstNoForwardMarker) .mx_RoomView_timeline {
+    user-select: none;
+}
