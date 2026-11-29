@@ -44,6 +44,7 @@ import RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { getCustomSectionData, isDefaultSectionTag } from "../../stores/room-list-v3/section";
 import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
+import { openClearHistoryDialog } from "../../psst/history/ClearHistoryDialog";
 
 /**
  * View section type without `isSelected` field
@@ -468,6 +469,11 @@ export class RoomListItemViewModel
             room_id: this.props.room.roomId,
         });
         PosthogTrackers.trackInteraction("WebRoomListRoomTileContextMenuLeaveItem");
+    };
+
+    /** PSST (R-2612, L2-18): "Clear history" — the chat, members, verification and keys stay. */
+    public onPsstClearHistory = (): void => {
+        openClearHistoryDialog(this.props.room);
     };
 
     public onSetRoomNotifState = (notifState: RoomNotifState): void => {

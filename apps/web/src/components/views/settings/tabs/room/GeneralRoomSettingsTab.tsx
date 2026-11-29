@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type ContextType } from "react";
-import { type Room } from "matrix-js-sdk/src/matrix";
+import { JoinRule, type Room } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 
 import { _t } from "../../../../../languageHandler";
@@ -20,6 +20,7 @@ import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { MediaPreviewAccountSettings } from "../user/MediaPreviewAccountSettings";
+import { openClearHistoryDialog } from "../../../../../psst/history/ClearHistoryDialog";
 
 interface IProps {
     room: Room;
@@ -61,11 +62,27 @@ export default class GeneralRoomSettingsTab extends React.Component<IProps, ISta
         let leaveSection;
         if (room.getMyMembership() === KnownMembership.Join) {
             leaveSection = (
-                <SettingsSubsection heading={_t("action|leave_room")}>
-                    <AccessibleButton kind="danger" onClick={this.onLeaveClick}>
-                        {_t("action|leave_room")}
-                    </AccessibleButton>
-                </SettingsSubsection>
+                <>
+                    {/* PSST (R-2612, L2-18): clear the history but keep the chat; leaving stays separate */}
+                    <SettingsSubsection
+                        heading={_t("psst_history|action")}
+                        description={_t("psst_history|room_details_footer")}
+                    >
+                        <AccessibleButton kind="primary_outline" onClick={() => openClearHistoryDialog(room)}>
+                            {_t("psst_history|action")}
+                        </AccessibleButton>
+                    </SettingsSubsection>
+                    <SettingsSubsection
+                        heading={_t("action|leave_room")}
+                        description={
+                            room.getJoinRule() !== JoinRule.Public ? _t("psst_history|leave_warning") : undefined
+                        }
+                    >
+                        <AccessibleButton kind="danger" onClick={this.onLeaveClick}>
+                            {_t("action|leave_room")}
+                        </AccessibleButton>
+                    </SettingsSubsection>
+                </>
             );
         }
 

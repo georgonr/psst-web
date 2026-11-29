@@ -19,6 +19,7 @@ import {
     ArrowRightIcon,
     CheckIcon,
     MinusIcon,
+    DeleteIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { _t } from "../../../../core/i18n/i18n";
@@ -175,6 +176,16 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                         />
                     )}
                 </>
+            )}
+            {vm.onPsstClearHistory && (
+                // PSST (R-2612, L2-18): clear the history, keep the chat ("Leave" stays separate below)
+                <MenuItem
+                    Icon={DeleteIcon}
+                    label={_t("room_list|more_options|psst_clear_history")}
+                    onSelect={vm.onPsstClearHistory}
+                    onClick={(evt) => evt.stopPropagation()}
+                    hideChevron={true}
+                />
             )}
             <Separator />
             <MenuItem

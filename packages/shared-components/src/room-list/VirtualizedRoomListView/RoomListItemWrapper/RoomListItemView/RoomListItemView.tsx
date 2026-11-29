@@ -129,6 +129,8 @@ export interface RoomListItemViewActions {
     onCopyRoomLink: () => void;
     /** Called when leaving the room */
     onLeaveRoom: () => void;
+    /** PSST (R-2612, L2-18): called to clear the room's history (the room stays) */
+    onPsstClearHistory?: () => void;
     /** Called when setting the room notification state */
     onSetRoomNotifState: (state: RoomNotifState) => void;
     /** Called when creating a new section */
