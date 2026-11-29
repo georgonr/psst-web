@@ -28,6 +28,8 @@ import { type MediaEventHelper } from "../../utils/MediaEventHelper";
 import { TimelineRenderingType } from "../../contexts/RoomContext";
 import ErrorDialog from "../../components/views/dialogs/ErrorDialog";
 import { documentViewerForEvent, openDocumentViewer } from "../../utils/documentViewer";
+import { MatrixClientPeg } from "../../MatrixClientPeg";
+import { isNoForwardEvent } from "../../psst/organize/noForward";
 
 export interface FileBodyViewModelProps {
     mxEvent: MatrixEvent;
@@ -146,7 +148,9 @@ export class FileBodyViewModel
             props.timelineRenderingType !== TimelineRenderingType.Room &&
             props.timelineRenderingType !== TimelineRenderingType.Search &&
             props.timelineRenderingType !== TimelineRenderingType.Pinned &&
-            props.timelineRenderingType !== TimelineRenderingType.Thread;
+            props.timelineRenderingType !== TimelineRenderingType.Thread &&
+            // PSST (R-2612, L2-12): no saving of media in a room with no-forwarding on
+            !isNoForwardEvent(MatrixClientPeg.get(), props.mxEvent);
 
         const fileInfoLabel = showFileInfo
             ? presentableTextForFile(content, _t("common|attachment"), true, true)

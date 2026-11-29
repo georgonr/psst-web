@@ -60,6 +60,7 @@ import { ElementCallEventType } from "../call-types";
 import { RootCallTileViewModel } from "../viewmodels/room/timeline/event-tile/call/RootCallTileViewModel";
 import { SDKContext } from "../contexts/SDKContext";
 import { PSST_RETENTION_EVENT_TYPE, PSST_SCREEN_PROTECTION_EVENT_TYPE } from "../utils/psstRoomPrivacy";
+import { PSST_NO_FORWARD_EVENT_TYPE } from "../psst/organize/noForward";
 
 // Subset of EventTile's IProps plus some mixins
 export interface EventTileTypeProps extends Pick<
@@ -249,6 +250,8 @@ const STATE_EVENT_TILE_TYPES = new Map<string, Factory>([
     // PSST (D95, D96): disappearing messages, screen protection
     [PSST_RETENTION_EVENT_TYPE, TextualEventFactory],
     [PSST_SCREEN_PROTECTION_EVENT_TYPE, TextualEventFactory],
+    // PSST (R-2612, L2-12): no forwarding / saving
+    [PSST_NO_FORWARD_EVENT_TYPE, TextualEventFactory],
 ]);
 
 for (const evType of ElementCallEventType.names) {
@@ -278,6 +281,7 @@ const SINGULAR_STATE_EVENTS = new Set<string>([
     EventType.RoomGuestAccess,
     PSST_RETENTION_EVENT_TYPE,
     PSST_SCREEN_PROTECTION_EVENT_TYPE,
+    PSST_NO_FORWARD_EVENT_TYPE,
 ]);
 
 /**

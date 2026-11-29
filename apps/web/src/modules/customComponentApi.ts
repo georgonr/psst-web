@@ -22,6 +22,7 @@ import type {
 } from "@element-hq/element-web-module-api";
 import type React from "react";
 import { getModuleMatrixEvent } from "./models/Event";
+import { withPsstNoForwardHints } from "../psst/organize/noForwardHints";
 
 type EventTypeOrFilter = Parameters<ICustomComponentsApi["registerMessageRenderer"]>[0];
 type ComposerPreviewFilterFn = Parameters<ICustomComponentsApi["registerComposerPreview"]>[0];
@@ -147,7 +148,8 @@ export class CustomComponentsApi implements ICustomComponentsApi {
 
     /** Get hints about a message before rendering it. */
     public getHintsForMessage(mxEvent: MatrixEvent): CustomMessageRenderHints | null {
-        return this.getMessageRenderInfo(mxEvent)?.hints ?? null;
+        // PSST (R-2612, L2-12): no downloading / saving media in a room with no-forwarding on
+        return withPsstNoForwardHints(mxEvent, this.getMessageRenderInfo(mxEvent)?.hints ?? null);
     }
 
     private createGrouping(

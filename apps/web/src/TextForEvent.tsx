@@ -47,6 +47,7 @@ import {
     textForRetentionEvent,
     textForScreenProtectionEvent,
 } from "./utils/psstRoomPrivacy.ts";
+import { PSST_NO_FORWARD_EVENT_TYPE, textForNoForwardEvent } from "./psst/organize/noForward";
 
 function getRoomMemberDisplayname(client: MatrixClient, event: MatrixEvent, userId = event.getSender()): string {
     const roomId = event.getRoomId();
@@ -950,6 +951,12 @@ function textForPsstScreenProtectionEvent(event: MatrixEvent): (() => string) | 
         : () => textForScreenProtectionEvent(event, senderName)!;
 }
 
+// PSST (R-2612, L2-12): "… turned off forwarding and saving of messages" / "… allowed …"
+function textForPsstNoForwardEvent(event: MatrixEvent): (() => string) | null {
+    const senderName = getSenderName(event);
+    return textForNoForwardEvent(event, senderName) === null ? null : () => textForNoForwardEvent(event, senderName)!;
+}
+
 const stateHandlers: IHandlers = {
     [EventType.RoomCanonicalAlias]: textForCanonicalAliasEvent,
     [EventType.RoomName]: textForRoomNameEvent,
@@ -966,6 +973,7 @@ const stateHandlers: IHandlers = {
     // PSST (D95, D96)
     [PSST_RETENTION_EVENT_TYPE]: textForPsstRetentionEvent,
     [PSST_SCREEN_PROTECTION_EVENT_TYPE]: textForPsstScreenProtectionEvent,
+    [PSST_NO_FORWARD_EVENT_TYPE]: textForPsstNoForwardEvent,
 
     // TODO: Enable support for m.widget event type (https://github.com/vector-im/element-web/issues/13111)
     "im.vector.modular.widgets": textForWidgetEvent,

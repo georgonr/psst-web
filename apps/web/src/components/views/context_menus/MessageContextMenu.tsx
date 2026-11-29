@@ -72,6 +72,9 @@ import { type OpenReportEventDialogPayload } from "../../../dispatcher/payloads/
 import { createMapSiteLinkFromEvent } from "../../../utils/location";
 import { getForwardableEvent } from "../../../events/forward/getForwardableEvent";
 import { getShareableLocationEvent } from "../../../events/location/getShareableLocationEvent";
+import { isNoForwardEvent } from "../../../psst/organize/noForward";
+import { PsstSaveToSavedOption } from "../../../psst/organize/saveToSaved";
+import { PsstNoForwardMenuNotice } from "../../../psst/organize/PsstNoForwardSettings";
 import { type ShowThreadPayload } from "../../../dispatcher/payloads/ShowThreadPayload";
 import { CardContext } from "../right_panel/context";
 import PinningUtils from "../../../utils/PinningUtils";
@@ -416,7 +419,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         const eventStatus = mxEvent.status;
         const unsentReactionsCount = this.getUnsentReactions().length;
         const contentActionable = isContentActionable(mxEvent);
-        const permalink = this.props.permalinkCreator?.forEvent(this.props.mxEvent.getId()!);
+        // PSST (R-2612, L2-12): no forwarding / saving in this room — forward, share, copy and save are hidden
+        const psstNoForward = isNoForwardEvent(cli, mxEvent);
+        const permalink = psstNoForward
+            ? undefined
+            : this.props.permalinkCreator?.forEvent(this.props.mxEvent.getId()!);
         // status is SENT before remote-echo, null after
         const isSent = !eventStatus || eventStatus === EventStatus.SENT;
         const { timelineRenderingType, canReact, canSendMessages } = this.context;
@@ -468,7 +475,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
         let forwardButton: JSX.Element | undefined;
         const forwardableEvent = getForwardableEvent(mxEvent, cli);
-        if (contentActionable && forwardableEvent) {
+        if (contentActionable && forwardableEvent && !psstNoForward) {
             forwardButton = (
                 <IconizedContextMenuOption
                     icon={<ForwardIcon />}
@@ -588,7 +595,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         }
 
         let copyLinkButton: JSX.Element | undefined;
-        if (link) {
+        if (link && !psstNoForward) {
             copyLinkButton = (
                 <IconizedContextMenuOption
                     icon={<CopyIcon />}
@@ -610,7 +617,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         const selectedText = getSelectedText();
 
         let copyButton: JSX.Element | undefined;
-        if (rightClick && selectedText) {
+        if (rightClick && selectedText && !psstNoForward) {
             copyButton = (
                 <IconizedContextMenuOption
                     icon={<CopyIcon />}
@@ -727,6 +734,9 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {openInMapSiteButton}
                 {endPollButton}
                 {forwardButton}
+                {/* PSST (R-2612, L2-10): Save to Saved; L2-12 notice when forwarding is off */}
+                {contentActionable && <PsstSaveToSavedOption mxEvent={mxEvent} closeMenu={this.closeMenu} />}
+                {psstNoForward && <PsstNoForwardMenuNotice />}
                 {permalinkButton}
                 {reportEventButton}
                 {externalURLButton}

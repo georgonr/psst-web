@@ -44,6 +44,8 @@ import { shouldForceDisableEncryption } from "../../../../../utils/crypto/should
 import { Caption } from "../../../typography/Caption";
 import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../../../../utils/crypto";
 import { PsstRoomPrivacySettings } from "./PsstRoomPrivacySettings";
+import { PsstNoForwardSettings } from "../../../../../psst/organize/PsstNoForwardSettings";
+import { PsstTopicsSettings } from "../../../../../psst/rooms/PsstTopicsSettings";
 
 interface IProps {
     room: Room;
@@ -585,6 +587,9 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
                         {historySection}
                         {/* PSST (D95, D96): disappearing messages and screen protection */}
                         <PsstRoomPrivacySettings room={room} />
+                        {/* PSST (R-2612, L2-12, L2-04): no forwarding / saving; topics as tabs */}
+                        <PsstNoForwardSettings room={room} />
+                        <PsstTopicsSettings room={room} />
                     </SettingsSection>
                 </Form.Root>
             </SettingsTab>
