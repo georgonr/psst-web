@@ -41,6 +41,7 @@ import { filterBoolean } from "../../utils/arrays";
 import { CHATS_TAG, createSection, deleteSection, editSection, getOrderedSectionTags, reorderSection } from "./section";
 import { DefaultTagID, type TagID } from "./skip-list/tag";
 import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
+import { PSST_ORGANIZE_UPDATE, PsstOrganizeStore } from "../../psst/organize/PsstOrganizeStore";
 
 export enum RoomListStoreV3Event {
     // The event/channel which is called when the room lists have been changed.
@@ -200,13 +201,20 @@ export class RoomListStoreV3Class extends AsyncStoreWithClient<EmptyObject> {
 
      * @param filterKeys Optional array of filters that the rooms must match against.
      */
-    public getSortedRoomsInActiveSpace(filterKeys?: FilterKey[]): RoomsResult {
+    public getSortedRoomsInActiveSpace(filterKeys?: FilterKey[], psstWithoutFolder = false): RoomsResult {
         const spaceId = SDKContextClass.instance.spaceStore.activeSpace;
         const areSectionsEnabled = SettingsStore.getValue("RoomList.showSections");
 
-        const sections = areSectionsEnabled
+        let sections = areSectionsEnabled
             ? this.getSections(filterKeys)
             : [{ tag: CHATS_TAG, rooms: Array.from(this.roomSkipList?.getRoomsInActiveSpace(filterKeys) ?? []) }];
+        // PSST (R-2612, L2-10, L2-11): the selected folder tab and the Saved room pinned at the top
+        if (!psstWithoutFolder) {
+            sections = PsstOrganizeStore.instance.applyToSections(
+                sections,
+                SDKContextClass.instance.roomViewStore.getRoomId(),
+            );
+        }
 
         return {
             spaceId: spaceId,
@@ -220,7 +228,7 @@ export class RoomListStoreV3Class extends AsyncStoreWithClient<EmptyObject> {
      * @param tag The tag to filter the rooms by.
      */
     private getRoomsWithTagInActiveSpace(tag: TagID): Room[] {
-        return this.getSortedRoomsInActiveSpace()
+        return this.getSortedRoomsInActiveSpace(undefined, true)
             .sections.flatMap((s) => s.rooms)
             .filter((room) => getTagsForRoom(room).includes(tag));
     }
@@ -262,6 +270,10 @@ export class RoomListStoreV3Class extends AsyncStoreWithClient<EmptyObject> {
 
     protected async onReady(): Promise<any> {
         if (this.roomSkipList?.initialized || !this.matrixClient) return;
+        // PSST (R-2612, L2-10, L2-11): folders and Saved change what the list shows
+        PsstOrganizeStore.instance.start(this.matrixClient);
+        PsstOrganizeStore.instance.off(PSST_ORGANIZE_UPDATE, this.onPsstOrganizeUpdate);
+        PsstOrganizeStore.instance.on(PSST_ORGANIZE_UPDATE, this.onPsstOrganizeUpdate);
         this.loadSections();
         const sorter = this.getPreferredSorter(this.matrixClient.getSafeUserId());
 
@@ -274,8 +286,14 @@ export class RoomListStoreV3Class extends AsyncStoreWithClient<EmptyObject> {
         this.emit(LISTS_UPDATE_EVENT);
     }
 
+    private readonly onPsstOrganizeUpdate = (): void => {
+        this.emit(LISTS_UPDATE_EVENT);
+    };
+
     protected async onNotReady(): Promise<void> {
         this.roomSkipList = undefined;
+        PsstOrganizeStore.instance.off(PSST_ORGANIZE_UPDATE, this.onPsstOrganizeUpdate);
+        PsstOrganizeStore.instance.stop();
     }
 
     protected async onAction(payload: ActionPayload): Promise<void> {

@@ -20,6 +20,7 @@ import { type IState as IRovingTabIndexState } from "../../../../accessibility/R
 import { RoomListHeaderViewModel } from "../../../../viewmodels/room-list/RoomListHeaderViewModel";
 import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { PsstRoomListTop } from "../../../../psst/organize/PsstRoomListTop";
 
 type RoomListPanelProps = {
     /**
@@ -79,6 +80,8 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
         >
             {displayRoomSearch && <RoomListSearch activeSpace={activeSpace} />}
             <RoomListHeaderView vm={vm} />
+            {/* PSST (R-2612): Saved, folder tabs, edit folders, new channel */}
+            <PsstRoomListTop />
             <RoomListView />
         </Flex>
     );
