@@ -45,6 +45,7 @@ import {
     renderMBody,
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
+import { isPsstChecklistEvent, PsstChecklistBody } from "../../../psst/content/PsstChecklistBody";
 
 // onMessageAllowed is handled internally
 interface IProps extends Omit<IBodyProps, "onMessageAllowed" | "mediaEventHelper"> {
@@ -296,6 +297,11 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
             // TODO: move to eventTypes when location sharing spec stabilises
             if (M_LOCATION.matches(type) || (type === EventType.RoomMessage && msgtype === MsgType.Location)) {
                 BodyType = MLocationBody;
+            }
+
+            // PSST (R-2612, L2-08): a checklist renders with checkboxes (invalid content keeps the text body)
+            if (BodyType === TextualBodyFactory && isPsstChecklistEvent(this.props.mxEvent)) {
+                BodyType = PsstChecklistBody;
             }
         }
 

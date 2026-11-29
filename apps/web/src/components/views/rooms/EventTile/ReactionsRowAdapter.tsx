@@ -23,6 +23,7 @@ import SettingsStore from "../../../../settings/SettingsStore";
 import { isContentActionable } from "../../../../utils/EventUtils";
 import { type EventTileViewModel } from "../../../../viewmodels/room/timeline/event-tile/EventTileViewModel";
 import { ReactionsRowButtonViewModel } from "../../../../viewmodels/room/timeline/event-tile/reactions/ReactionsRowButtonViewModel";
+import { hiddenReactionKeys } from "../../../../psst/content/checklistEvents";
 import { MAX_ITEMS_WHEN_LIMITED } from "../../../../viewmodels/room/timeline/event-tile/reactions/ReactionsRowViewModel";
 
 /**
@@ -89,14 +90,19 @@ interface ReactionGroup {
     events: MatrixEvent[];
 }
 
-const getReactionGroups = (reactions?: Relations | null): ReactionGroup[] =>
-    reactions
-        ?.getSortedAnnotationsByKey()
-        ?.map(([content, events]) => ({
-            content,
-            events: [...events],
-        }))
-        .filter(({ events }) => events.length > 0) ?? [];
+const getReactionGroups = (reactions?: Relations | null, mxEvent?: MatrixEvent): ReactionGroup[] => {
+    // PSST (R-2612, L2-08): ticks / additions a checklist shows itself are not repeated as reaction chips
+    const hidden = mxEvent ? hiddenReactionKeys(mxEvent, reactions) : new Set<string>();
+    return (
+        reactions
+            ?.getSortedAnnotationsByKey()
+            ?.map(([content, events]) => ({
+                content,
+                events: [...events],
+            }))
+            .filter(({ content, events }) => events.length > 0 && !hidden.has(content)) ?? []
+    );
+};
 
 const getMyReactions = (reactions: Relations | null | undefined, userId?: string): MatrixEvent[] | null => {
     if (!reactions || !userId) {
@@ -133,7 +139,7 @@ export function ReactionsRowAdapter({
 }: Readonly<ReactionsRowAdapterProps>): JSX.Element | null {
     const roomContext = useContext(RoomContext);
     const userId = roomContext.room?.client.getUserId() ?? undefined;
-    const [reactionGroups, setReactionGroups] = useState<ReactionGroup[]>(() => getReactionGroups(reactions));
+    const [reactionGroups, setReactionGroups] = useState<ReactionGroup[]>(() => getReactionGroups(reactions, mxEvent));
     const [myReactions, setMyReactions] = useState<MatrixEvent[] | null>(() => getMyReactions(reactions, userId));
     const [menuDisplayed, setMenuDisplayed] = useState(false);
     const [menuAnchorRect, setMenuAnchorRect] = useState<DOMRect | null>(null);
@@ -160,11 +166,11 @@ export function ReactionsRowAdapter({
     }, []);
 
     const updateReactionsState = useCallback((): void => {
-        const nextReactionGroups = getReactionGroups(reactions);
+        const nextReactionGroups = getReactionGroups(reactions, mxEvent);
         setReactionGroups(nextReactionGroups);
         setMyReactions(getMyReactions(reactions, userId));
         vm.setReactionGroupCount(nextReactionGroups.length);
-    }, [reactions, userId, vm]);
+    }, [reactions, mxEvent, userId, vm]);
 
     useEffect(() => {
         vm.setActionable(isContentActionable(mxEvent));

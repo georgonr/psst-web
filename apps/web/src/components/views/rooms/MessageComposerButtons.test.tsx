@@ -99,7 +99,7 @@ describe("MessageComposerButtons", () => {
                 "Emoji",
                 "Attachment",
                 "More options",
-                ["Sticker", "Voice Message", "Poll", "Location"],
+                ["Sticker", "Voice Message", "Poll", "Checklist", "Location"],
             ]);
         });
     });
@@ -131,7 +131,11 @@ describe("MessageComposerButtons", () => {
             true,
         );
 
-        expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+        expect(getButtonLabels()).toEqual([
+            "Emoji",
+            "More options",
+            ["Attachment", "Sticker", "Poll", "Checklist", "Location"],
+        ]);
     });
 
     describe("polls button", () => {
@@ -147,7 +151,11 @@ describe("MessageComposerButtons", () => {
                 true,
             );
 
-            expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+            expect(getButtonLabels()).toEqual([
+                "Emoji",
+                "More options",
+                ["Attachment", "Sticker", "Poll", "Checklist", "Location"],
+            ]);
         });
 
         it("should not render when asked not to", () => {
@@ -169,6 +177,7 @@ describe("MessageComposerButtons", () => {
                     "Attachment",
                     "Sticker",
                     // "Poll", // should be hidden
+                    "Checklist", // PSST (R-2612)
                     "Location",
                 ],
             ]);

@@ -44,6 +44,7 @@ import { useSettingValue } from "../../../hooks/useSettings";
 import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
 import { useRoomUploadViewModel } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
+import { PsstChecklistButton } from "../../../psst/content/PsstChecklistButton";
 
 interface IProps {
     addEmoji: (emoji: string) => boolean;
@@ -101,6 +102,8 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             showStickersButton(props),
             voiceRecordingButton(props, narrow),
             props.showPollsButton ? pollButton(room, props.relation) : null,
+            // PSST (R-2612, L2-08): checklists
+            <PsstChecklistButton key="psstChecklist" room={room} relation={props.relation} />,
             showLocationButton(props, room, matrixClient),
         ];
     } else {
@@ -120,6 +123,8 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             showStickersButton(props),
             voiceRecordingButton(props, narrow),
             props.showPollsButton ? pollButton(room, props.relation) : null,
+            // PSST (R-2612, L2-08): checklists
+            <PsstChecklistButton key="psstChecklist" room={room} relation={props.relation} />,
             showLocationButton(props, room, matrixClient),
         ];
     }
