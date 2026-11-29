@@ -1949,6 +1949,19 @@
         "too_long": "A name can have at most %(max)s characters.",
         "user_id": "Matrix ID"
     },
+    "psst_gif": {
+        "attach": "GIF",
+        "failed": "The search failed. Check the connection to the psst server.",
+        "footer": "GIFs from Wikimedia Commons (free licences) through the psst server — Wikimedia doesn't see who is searching. The GIF is sent as an encrypted image.",
+        "idle": "Type what you are looking for, e.g. cat, dance, fireworks.",
+        "more": "More GIFs",
+        "no_results": "Nothing found.",
+        "provider": "Wikimedia Commons",
+        "search_placeholder": "Search GIFs",
+        "send": "Send",
+        "title": "GIF",
+        "unavailable": "GIFs need a connection to the psst server."
+    },
     "psst_history": {
         "action": "Clear history",
         "cancel": "Cancel",

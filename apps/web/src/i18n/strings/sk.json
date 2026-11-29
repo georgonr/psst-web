@@ -1932,6 +1932,19 @@
         "too_long": "Meno môže mať najviac %(max)s znakov.",
         "user_id": "Matrix ID"
     },
+    "psst_gif": {
+        "attach": "GIF",
+        "failed": "Vyhľadávanie zlyhalo. Skontrolujte spojenie so serverom psst.",
+        "footer": "GIF-y z Wikimedia Commons (slobodné licencie) cez server psst — Wikimedia nevidí, kto hľadá. GIF odíde ako šifrovaný obrázok.",
+        "idle": "Napíšte, čo hľadáte, napr. mačka, tanec, ohňostroj.",
+        "more": "Ďalšie GIF-y",
+        "no_results": "Nič sa nenašlo.",
+        "provider": "Wikimedia Commons",
+        "search_placeholder": "Hľadať GIF-y",
+        "send": "Odoslať",
+        "title": "GIF",
+        "unavailable": "GIF-y potrebujú spojenie so serverom psst."
+    },
     "psst_history": {
         "action": "Vymazať históriu",
         "cancel": "Zrušiť",
