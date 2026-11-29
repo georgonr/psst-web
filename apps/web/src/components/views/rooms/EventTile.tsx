@@ -73,6 +73,8 @@ import { ReceiptAdapter } from "./EventTile/ReceiptAdapter";
 import { EventTileSenderAdapter } from "./EventTile/EventTileSenderAdapter";
 import { ThreadListActionBarAdapter } from "./EventTile/ThreadListActionBarAdapter";
 import { EventTileFooter } from "./EventTile/EventTileFooter";
+import { PsstChannelPostFooter } from "../../../psst/rooms/PsstChannelPostFooter";
+import { isPsstChannelPost } from "../../../psst/rooms/channelEvents";
 import { EventTilePreviewBody } from "./EventTile/EventTilePreviewBody";
 import { EventTileThreadInfo, EventTileThreadPanelSummary } from "./EventTile/EventTileThreadInfo";
 import { MessageTimestampAdapter } from "./EventTile/MessageTimestampAdapter";
@@ -1146,6 +1148,14 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
             )
         ) : undefined;
 
+        // PSST (R-2612, L2-03): reactions and comments under a channel post
+        const psstChannelFooter =
+            !isPreview &&
+            this.context.timelineRenderingType === TimelineRenderingType.Room &&
+            isPsstChannelPost(this.props.mxEvent) ? (
+                <PsstChannelPostFooter mxEvent={this.props.mxEvent} />
+            ) : undefined;
+
         // Padlock slots.
         const e2ePadlockState = this.e2eViewModel.getSnapshot();
         const padlock =
@@ -1184,7 +1194,14 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
                     replyChain,
                     actionBar,
                     footer,
-                    threadInfo,
+                    threadInfo: psstChannelFooter ? (
+                        <>
+                            {threadInfo}
+                            {psstChannelFooter}
+                        </>
+                    ) : (
+                        threadInfo
+                    ),
                     receipt,
                     roomAvatar,
                     notificationRoomLabel,

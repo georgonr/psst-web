@@ -143,6 +143,7 @@ import { EncryptionEventViewModel } from "../../viewmodels/room/timeline/event-t
 import { ModuleApi } from "../../modules/Api.ts";
 import { RoomUploadContextProvider } from "../../viewmodels/room/RoomUploadViewModel.tsx";
 import { EventPresentationContextProvider } from "../../utils/EventPresentationContextProvider";
+import { PsstRoomTopBars } from "../../psst/rooms/PsstRoomTopBars";
 
 const DEBUG = false;
 const PREVENT_MULTIPLE_JITSI_WITHIN = 30_000;
@@ -2680,6 +2681,8 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                         <Measured sensor={this.roomViewBody} onMeasurement={this.onMeasurement} />
                         {auxPanel}
                         {pinnedMessageBanner}
+                        {/* PSST (R-2612): channel / discussion banner, topic tabs, no-forwarding marker */}
+                        <PsstRoomTopBars room={this.state.room} />
                         <main className={timelineClasses} data-testid="timeline">
                             <FileDropTarget parent={this.roomView.current} />
                             {topUnreadMessagesBar}
