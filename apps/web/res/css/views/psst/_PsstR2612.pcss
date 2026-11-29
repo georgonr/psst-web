@@ -1,0 +1,260 @@
+/*
+Copyright 2026 MACET, s.r.o. (psst)
+
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/* PSST (R-2612): round videos, GIF picker, scheduled messages, search, clear history, custom names, voice trim */
+
+.psst_hint {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.psst_error {
+    color: var(--cpd-color-text-critical-primary);
+}
+
+/* L2-06: a round video is a circle (MSC4546 info.circle / eu.macet.psst.round_video) */
+.psst_RoundVideo .mx_MVideoBody_container {
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+    max-width: 240px;
+    max-height: 240px;
+}
+
+.psst_RoundVideo video {
+    border-radius: 50%;
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
+}
+
+.psst_RoundVideoDialog {
+    text-align: center;
+}
+
+.psst_RoundVideo_circle {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--cpd-color-bg-subtle-secondary);
+    display: block;
+    margin: 0 auto var(--cpd-space-4x);
+}
+
+.psst_RoundVideo_mirrored {
+    transform: scaleX(-1);
+}
+
+.psst_RoundVideo_record {
+    padding: var(--cpd-space-3x) var(--cpd-space-6x);
+    border-radius: 999px;
+    background: var(--cpd-color-bg-action-primary-rest);
+    color: var(--cpd-color-text-on-solid-primary);
+    user-select: none;
+    touch-action: none;
+}
+
+.psst_RoundVideo_record_on {
+    background: var(--cpd-color-bg-critical-primary);
+}
+
+/* L2-07 */
+.psst_VoiceTrim_waveform {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 48px;
+    margin: var(--cpd-space-3x) 0;
+}
+
+.psst_VoiceTrim_bar {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 2px;
+    background: var(--cpd-color-gray-500);
+}
+
+.psst_VoiceTrim_bar_on {
+    background: var(--cpd-color-icon-accent-primary);
+}
+
+.psst_VoiceTrim_slider {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--cpd-space-2x);
+
+    input {
+        width: 100%;
+    }
+}
+
+/* L2-13 */
+.psst_GifPicker {
+    width: min(560px, 90vw);
+}
+
+.psst_GifPicker_search,
+.psst_SearchDialog_query {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: var(--cpd-space-3x);
+}
+
+.psst_GifPicker_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--cpd-space-2x);
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.psst_GifPicker_thumb {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: var(--cpd-color-bg-subtle-secondary);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.psst_GifPicker_thumb_selected {
+    border-color: var(--cpd-color-border-interactive-primary);
+}
+
+.psst_GifPicker_preview {
+    margin-top: var(--cpd-space-3x);
+    text-align: center;
+
+    img {
+        max-width: 100%;
+        max-height: 200px;
+    }
+}
+
+/* L2-09 */
+.psst_form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-3x);
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: var(--cpd-space-1x);
+    }
+
+    textarea {
+        resize: vertical;
+    }
+}
+
+.psst_ScheduleDialog_mode {
+    padding: var(--cpd-space-3x);
+    border-radius: 8px;
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.psst_ScheduledList {
+    list-style: none;
+    padding: 0;
+
+    li {
+        padding: var(--cpd-space-2x) 0;
+        border-bottom: 1px solid var(--cpd-color-separator-primary);
+    }
+}
+
+.psst_ScheduledList_body {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.psst_ScheduledList_actions {
+    display: flex;
+    gap: var(--cpd-space-4x);
+}
+
+/* L2-14 */
+.psst_SearchDialog {
+    width: min(640px, 92vw);
+}
+
+.psst_SearchDialog_filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-3x);
+    align-items: flex-end;
+
+    label {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.psst_SearchDialog_chips {
+    display: flex;
+    gap: var(--cpd-space-1x);
+}
+
+.psst_SearchDialog_results {
+    list-style: none;
+    padding: 0;
+    max-height: 50vh;
+    overflow-y: auto;
+
+    mark {
+        background: none;
+        font-weight: var(--cpd-font-weight-semibold);
+        color: var(--cpd-color-text-primary);
+    }
+}
+
+.psst_SearchDialog_result {
+    display: block;
+    width: 100%;
+    text-align: start;
+    padding: var(--cpd-space-2x) 0;
+    border-bottom: 1px solid var(--cpd-color-separator-primary);
+}
+
+/* L2-18 */
+.psst_ClearHistory_option {
+    margin: var(--cpd-space-3x) 0;
+}
+
+/* L2-19 */
+.psst_NicknameSection {
+    h2 {
+        font: var(--cpd-font-body-md-semibold);
+        margin: 0 0 var(--cpd-space-2x);
+    }
+}
+
+.psst_NicknameSection_list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--cpd-space-1x) var(--cpd-space-3x);
+    margin: 0 0 var(--cpd-space-3x);
+
+    dd {
+        margin: 0;
+        word-break: break-all;
+    }
+}
+
+.psst_NicknameSection_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
+}

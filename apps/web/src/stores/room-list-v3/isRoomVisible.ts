@@ -8,6 +8,7 @@
 import { type Room } from "matrix-js-sdk/src/matrix";
 
 import { isLocalRoom } from "../../utils/localRoom/isLocalRoom";
+import { PsstNicknameStore } from "../../psst/contacts/nicknameStore";
 
 /**
  * Determines whether a room should be visible in the room list
@@ -21,6 +22,10 @@ export function isRoomVisible(room?: Room): boolean {
 
     // local rooms shouldn't show up anywhere
     if (isLocalRoom(room)) return false;
+
+    // PSST (R-2612, L2-19): the private encrypted room with the custom contact names ("psst: súkromné nastavenia",
+    // recognised by the ID in account data `eu.macet.psst.private_store`, not by its name)
+    if (PsstNicknameStore.instance.isPrivateStoreRoom(room.roomId)) return false;
 
     return true; // default
 }

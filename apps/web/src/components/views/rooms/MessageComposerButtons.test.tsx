@@ -20,6 +20,9 @@ import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.t
 import { type RoomContextType } from "../../../contexts/RoomContext.ts";
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 
+// PSST (R-2612): GIF, round video, scheduled messages, search with filters
+const PSST_TOOLS = ["GIF", "Round video", "Schedule message", "Scheduled messages", "Search with filters"];
+
 describe("MessageComposerButtons", () => {
     // @ts-ignore - we're deliberately not implementing the whole interface here, but
     // can't use Partial<> for types because it'll annoy TS more than it helps.
@@ -99,7 +102,7 @@ describe("MessageComposerButtons", () => {
                 "Emoji",
                 "Attachment",
                 "More options",
-                ["Sticker", "Voice Message", "Poll", "Checklist", "Location"],
+                ["Sticker", "Voice Message", "Poll", "Checklist", "Location", PSST_TOOLS].flat(),
             ]);
         });
     });
@@ -134,7 +137,7 @@ describe("MessageComposerButtons", () => {
         expect(getButtonLabels()).toEqual([
             "Emoji",
             "More options",
-            ["Attachment", "Sticker", "Poll", "Checklist", "Location"],
+            ["Attachment", "Sticker", "Poll", "Checklist", "Location", PSST_TOOLS].flat(),
         ]);
     });
 
@@ -154,7 +157,7 @@ describe("MessageComposerButtons", () => {
             expect(getButtonLabels()).toEqual([
                 "Emoji",
                 "More options",
-                ["Attachment", "Sticker", "Poll", "Checklist", "Location"],
+                ["Attachment", "Sticker", "Poll", "Checklist", "Location", PSST_TOOLS].flat(),
             ]);
         });
 
@@ -179,6 +182,7 @@ describe("MessageComposerButtons", () => {
                     // "Poll", // should be hidden
                     "Checklist", // PSST (R-2612)
                     "Location",
+                    ...PSST_TOOLS,
                 ],
             ]);
         });

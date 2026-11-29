@@ -59,6 +59,7 @@ import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload"
 import { getKeyBindingsManager } from "../../KeyBindingsManager";
 import { KeyBindingAction } from "../../accessibility/KeyboardShortcuts";
 import { haveRendererForEvent } from "../../events/EventTileFactory";
+import { HISTORY_CLEARED_TYPE } from "../../psst/history/historyMarker";
 
 // These pagination sizes are higher than they may possibly need be
 // once https://github.com/matrix-org/matrix-spec-proposals/pull/3874 lands
@@ -874,6 +875,12 @@ class TimelinePanel extends React.Component<IProps, IState> {
 
         // ignore events for other rooms
         if (room !== this.props.timelineSet.room) return;
+
+        // PSST (R-2612, L2-18): a history cutoff arrived (cleared here or on another own device): re-filter the tiles
+        if (ev.getType() === HISTORY_CLEARED_TYPE) {
+            this.forceUpdate();
+            return;
+        }
 
         if (ev.getType() !== EventType.FullyRead) return;
 

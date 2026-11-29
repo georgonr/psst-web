@@ -15,6 +15,7 @@ import { type MouseEvent } from "react";
 
 import { _t } from "../../../../languageHandler";
 import { getUserNameColorClass } from "../../../../utils/FormattingUtils";
+import { NICKNAMES_CHANGED, PsstNicknameStore } from "../../../../psst/contacts/nicknameStore";
 
 /**
  * Information about a member for disambiguation purposes.
@@ -86,8 +87,9 @@ export class DisambiguatedProfileViewModel
     ): DisambiguatedProfileViewSnapshot => {
         const { member, fallbackName, colored, emphasizeDisplayName, withTooltip, userStatus } = props;
 
-        // Compute display name
-        const displayName = member?.rawDisplayName || fallbackName;
+        // Compute display name — PSST (R-2612, L2-19): my custom name of the person wins (only shown to me)
+        const displayName =
+            PsstNicknameStore.instance.nickname(member?.userId) || member?.rawDisplayName || fallbackName;
         const mxid = member?.userId;
 
         // Compute color class if coloring is enabled
@@ -129,6 +131,10 @@ export class DisambiguatedProfileViewModel
         super(props, DisambiguatedProfileViewModel.computeSnapshot(props));
         this.snapshot.merge({
             userStatus: props.userStatus,
+        });
+        // PSST (R-2612, L2-19): a custom name set / restored here or on another own device
+        this.disposables.trackListener(PsstNicknameStore.instance, NICKNAMES_CHANGED, () => {
+            if (this.props.member) this.snapshot.set(DisambiguatedProfileViewModel.computeSnapshot(this.props));
         });
     }
 

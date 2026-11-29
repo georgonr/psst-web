@@ -14,6 +14,7 @@ import { type IRoomState } from "./components/structures/RoomView";
 import { type SettingKey } from "./settings/Settings.tsx";
 import { MatrixClientPeg } from "./MatrixClientPeg";
 import { isExpiredByRetention, isRetentionRedaction } from "./utils/psstRoomPrivacy";
+import { psstHiddenByHistoryCutoff } from "./psst/history/historyCutoffStore";
 
 interface IDiff {
     isMemberEvent: boolean;
@@ -60,6 +61,8 @@ export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): bool
     if (isRetentionRedaction(ev)) return true;
     const roomId = ev.getRoomId();
     if (roomId && isExpiredByRetention(ev, MatrixClientPeg.get()?.getRoom(roomId))) return true;
+    // PSST (R-2612, L2-18): history cleared "only for me" (also on another own device) — up to the cutoff nothing shows.
+    if (psstHiddenByHistoryCutoff(ev)) return true;
 
     // Accessing the settings store directly can be expensive if done frequently,
     // so we should prefer using cached values if a RoomContext is available

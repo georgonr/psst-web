@@ -32,6 +32,7 @@ import { VideoBodyViewModel } from "../../../viewmodels/message-body/VideoBodyVi
 import { isMimeTypeAllowed } from "../../../utils/blobs";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
+import { isRoundVideo } from "../../../psst/media/roundVideo";
 
 type MBodyComponent = React.ComponentType<IBodyProps>;
 
@@ -169,7 +170,8 @@ export function VideoBodyFactory({
     return (
         <VideoBodyView
             vm={vm}
-            className="mx_MVideoBody"
+            // PSST (R-2612, L2-06): a round video (psst marker or MSC4546 info.circle) is shown as a circle
+            className={isRoundVideo(mxEvent.getContent()) ? "mx_MVideoBody psst_RoundVideo" : "mx_MVideoBody"}
             containerClassName="mx_MVideoBody_container"
             videoRef={videoRef}
         >

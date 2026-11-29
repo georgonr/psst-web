@@ -143,6 +143,11 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
         return previews.get(TAG_ANY) ?? null;
     }
 
+    /** PSST (R-2612, L2-18): recompute a room's preview (its history cutoff moved). */
+    public async psstRefreshPreview(room: Room): Promise<void> {
+        if (this.previews.has(room.roomId)) await this.generatePreview(room);
+    }
+
     public generatePreviewForEvent(event: MatrixEvent): string {
         const previewDef = this.previewers[event.getType()];
         return previewDef?.previewer.getTextFor(event, undefined, true) ?? "";
