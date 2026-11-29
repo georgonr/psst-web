@@ -2052,6 +2052,24 @@
         "title": "Schedule message",
         "when": "Send"
     },
+    "psst_search": {
+        "all_chats": "All chats",
+        "all_senders": "Everyone",
+        "entry": "Search with filters",
+        "filter_chat": "Chat",
+        "filter_sender": "Sender",
+        "footer": "You can only search the messages %(brand)s loaded and decrypted in this window since it was opened (indexed messages: %(number)s). The index is kept only in memory and never saved or sent; chats with disappearing messages are not indexed.",
+        "hint": "Type a word or pick a filter.",
+        "load_older": "Load older messages of this chat",
+        "no_results": "No messages found.",
+        "placeholder": "Search (with or without diacritics)",
+        "this_chat": "This chat",
+        "title": "Search messages",
+        "type_all": "All",
+        "type_files": "Files",
+        "type_links": "Links",
+        "type_photos": "Photos"
+    },
     "quick_settings": {
         "all_settings": "All settings",
         "sidebar_settings": "More options",

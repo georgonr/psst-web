@@ -2035,6 +2035,24 @@
         "title": "Naplánovať správu",
         "when": "Odoslať"
     },
+    "psst_search": {
+        "all_chats": "Všetky rozhovory",
+        "all_senders": "Všetci",
+        "entry": "Hľadať s filtrami",
+        "filter_chat": "Rozhovor",
+        "filter_sender": "Odosielateľ",
+        "footer": "Hľadať sa dá len v správach, ktoré %(brand)s v tomto okne od otvorenia načítala a dešifrovala (indexované správy: %(number)s). Index je len v pamäti, nikdy sa neukladá ani neodosiela; rozhovory s miznúcimi správami sa neindexujú.",
+        "hint": "Napíšte slovo alebo vyberte filter.",
+        "load_older": "Načítať staršie správy tohto rozhovoru",
+        "no_results": "Nenašli sa žiadne správy.",
+        "placeholder": "Hľadať (s diakritikou aj bez nej)",
+        "this_chat": "Tento rozhovor",
+        "title": "Hľadať v správach",
+        "type_all": "Všetko",
+        "type_files": "Súbory",
+        "type_links": "Odkazy",
+        "type_photos": "Fotky"
+    },
     "quick_settings": {
         "all_settings": "Všetky nastavenia",
         "sidebar_settings": "Ďalšie možnosti",
