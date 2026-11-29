@@ -6,4 +6,4 @@ Please see LICENSE files in the repository root for full details.
 */
 
 /** PSST (D99): psst's own copyright line, shown in Help & About and in the footer of the sign-in screens. */
-export const PSST_COPYRIGHT = "© 2026 GT";
+export const PSST_COPYRIGHT = "© 2026 GEOTON"; // D115 (GT → GEOTON)

@@ -28,7 +28,7 @@ exports[`<AuthFooter /> > should match snapshot 1`] = `
       GitHub
     </a>
     <span>
-      © 2026 GT
+      © 2026 GEOTON
     </span>
   </footer>
 </DocumentFragment>
