@@ -20,6 +20,9 @@ import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.t
 import { type RoomContextType } from "../../../contexts/RoomContext.ts";
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 
+// PSST (R-2612): GIF, round video, scheduled messages, search with filters
+const PSST_TOOLS = ["GIF", "Round video", "Schedule message", "Scheduled messages", "Search with filters"];
+
 describe("MessageComposerButtons", () => {
     // @ts-ignore - we're deliberately not implementing the whole interface here, but
     // can't use Partial<> for types because it'll annoy TS more than it helps.
@@ -99,7 +102,7 @@ describe("MessageComposerButtons", () => {
                 "Emoji",
                 "Attachment",
                 "More options",
-                ["Sticker", "Voice Message", "Poll", "Location"],
+                ["Sticker", "Voice Message", "Poll", "Location", PSST_TOOLS].flat(),
             ]);
         });
     });
@@ -131,7 +134,11 @@ describe("MessageComposerButtons", () => {
             true,
         );
 
-        expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+        expect(getButtonLabels()).toEqual([
+            "Emoji",
+            "More options",
+            ["Attachment", "Sticker", "Poll", "Location", PSST_TOOLS].flat(),
+        ]);
     });
 
     describe("polls button", () => {
@@ -147,7 +154,11 @@ describe("MessageComposerButtons", () => {
                 true,
             );
 
-            expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+            expect(getButtonLabels()).toEqual([
+                "Emoji",
+                "More options",
+                ["Attachment", "Sticker", "Poll", "Location", PSST_TOOLS].flat(),
+            ]);
         });
 
         it("should not render when asked not to", () => {
@@ -170,6 +181,7 @@ describe("MessageComposerButtons", () => {
                     "Sticker",
                     // "Poll", // should be hidden
                     "Location",
+                    ...PSST_TOOLS,
                 ],
             ]);
         });
