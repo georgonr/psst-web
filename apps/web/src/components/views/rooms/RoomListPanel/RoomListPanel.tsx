@@ -21,6 +21,9 @@ import { RoomListHeaderViewModel } from "../../../../viewmodels/room-list/RoomLi
 import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { PsstRoomListTop } from "../../../../psst/organize/PsstRoomListTop";
+import { PsstCommunityList } from "../../../../psst/communities/PsstCommunityList";
+import { PSST_ORGANIZE_UPDATE, PsstOrganizeStore } from "../../../../psst/organize/PsstOrganizeStore";
+import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 
 type RoomListPanelProps = {
     /**
@@ -63,6 +66,11 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
     );
 
     const matrixClient = useMatrixClientContext();
+    const psstCommunitiesTab = useEventEmitterState(
+        PsstOrganizeStore.instance,
+        PSST_ORGANIZE_UPDATE,
+        () => PsstOrganizeStore.instance.communitiesSelected,
+    );
     const vm = useCreateAutoDisposedViewModel(
         () => new RoomListHeaderViewModel({ matrixClient, spaceStore: sdkContext.spaceStore }),
     );
@@ -82,7 +90,8 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
             <RoomListHeaderView vm={vm} />
             {/* PSST (R-2612): Saved, folder tabs, edit folders, new channel */}
             <PsstRoomListTop />
-            <RoomListView />
+            {/* PSST (R-2701): the "Komunity / Communities" tab lists the joined communities instead of the chats */}
+            {psstCommunitiesTab ? <PsstCommunityList /> : <RoomListView />}
         </Flex>
     );
 };

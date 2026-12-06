@@ -23,6 +23,7 @@ import { folderTitle } from "./folders";
 import { PSST_ORGANIZE_UPDATE, PsstOrganizeStore } from "./PsstOrganizeStore";
 import { PsstFoldersDialog } from "./PsstFoldersDialog";
 import { PsstChannelCreateDialog } from "../rooms/PsstChannelCreateDialog";
+import { communityUnreadCount, joinedCommunities, useCommunitiesVersion } from "../communities/PsstCommunityList";
 
 /** Re-renders on folder / saved changes and on room list updates (unread counts). */
 function useOrganizeVersion(): number {
@@ -47,6 +48,7 @@ function useOrganizeVersion(): number {
 export function PsstRoomListTop(): JSX.Element {
     const client = useMatrixClientContext();
     useOrganizeVersion();
+    useCommunitiesVersion();
     const store = PsstOrganizeStore.instance;
     const [creatingSaved, setCreatingSaved] = useState(false);
 
@@ -73,7 +75,11 @@ export function PsstRoomListTop(): JSX.Element {
     };
 
     const folders = store.folders;
-    const selected = store.selectedFolderId;
+    // PSST (R-2701): "Komunity / Communities" tab (shown when the user is in a community or has folders)
+    const communities = joinedCommunities(client);
+    const communitiesSelected = store.communitiesSelected;
+    const selected = communitiesSelected ? "psst:communities" : store.selectedFolderId;
+    const communitiesUnread = communities.reduce((sum, space) => sum + communityUnreadCount(space.roomId), 0);
 
     return (
         <div className="mx_PsstRoomListTop">
@@ -92,7 +98,7 @@ export function PsstRoomListTop(): JSX.Element {
                 </AccessibleButton>
             )}
             <div className="mx_PsstFolderTabs" role="tablist" aria-label={_t("psst_organize|folders_title")}>
-                {folders.length > 0 && (
+                {(folders.length > 0 || communities.length > 0 || communitiesSelected) && (
                     <>
                         <AccessibleButton
                             role="tab"
@@ -117,6 +123,16 @@ export function PsstRoomListTop(): JSX.Element {
                                 </AccessibleButton>
                             );
                         })}
+                        <AccessibleButton
+                            role="tab"
+                            aria-selected={communitiesSelected}
+                            className={"mx_PsstTab" + (communitiesSelected ? " mx_PsstSelected" : "")}
+                            onClick={() => store.selectCommunities()}
+                            data-testid="psst-communities-tab"
+                        >
+                            {_t("psst_communities|communities")}
+                            {communitiesUnread > 0 && <span className="mx_PsstTab_count">{communitiesUnread}</span>}
+                        </AccessibleButton>
                     </>
                 )}
                 <span className="mx_PsstFolderTabs_spacer" />

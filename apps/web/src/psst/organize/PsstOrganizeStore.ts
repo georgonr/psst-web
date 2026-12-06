@@ -56,6 +56,7 @@ export const PSST_ORGANIZE_UPDATE = "psst_organize_update" as const;
 
 const SELECTED_FOLDER_KEY = "psst_selected_folder";
 const CREATED_HERE_KEY = "psst_saved_created_here";
+const COMMUNITIES_TAB_KEY = "psst_communities_tab";
 
 function storageGet(key: string): string | null {
     try {
@@ -93,6 +94,8 @@ export class PsstOrganizeStore extends TypedEventEmitter<OrganizeEvents, Organiz
     private client: MatrixClient | null = null;
     private folderSetValue: PsstFolderSet = { version: PSST_FOLDERS_VERSION, folders: [] };
     private selectedId: string | null = storageGet(SELECTED_FOLDER_KEY);
+    // PSST (R-2701): the "Komunity / Communities" tab shows the joined communities instead of the chats
+    private communitiesTab = storageGet(COMMUNITIES_TAB_KEY) === "1";
     private savedRecord: PsstSavedRecord | null = null;
     private pendingFolderWrites = 0;
     private resolving: Promise<string | null> | null = null;
@@ -173,9 +176,27 @@ export class PsstOrganizeStore extends TypedEventEmitter<OrganizeEvents, Organiz
     }
 
     public selectFolder(id: string | null): void {
-        if (id === this.selectedFolderId) return;
+        if (id === this.selectedFolderId && !this.communitiesTab) return;
+        this.setCommunitiesTab(false);
         this.setSelected(id);
         this.emitUpdate();
+    }
+
+    /** PSST (R-2701): whether the "Komunity / Communities" tab is selected. */
+    public get communitiesSelected(): boolean {
+        return this.communitiesTab;
+    }
+
+    /** PSST (R-2701): selects the "Komunity / Communities" tab. */
+    public selectCommunities(): void {
+        if (this.communitiesTab) return;
+        this.setCommunitiesTab(true);
+        this.emitUpdate();
+    }
+
+    private setCommunitiesTab(on: boolean): void {
+        this.communitiesTab = on;
+        storageSet(COMMUNITIES_TAB_KEY, on ? "1" : null);
     }
 
     private setSelected(id: string | null): void {

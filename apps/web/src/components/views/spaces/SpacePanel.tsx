@@ -247,7 +247,8 @@ const CreateSpaceButton: React.FC<Pick<IInnerSpacePanelProps, "isPanelCollapsed"
                 className={classNames("mx_SpaceButton_new", {
                     mx_SpaceButton_newCancel: menuDisplayed,
                 })}
-                label={menuDisplayed ? _t("action|cancel") : _t("create_space|label")}
+                // PSST (R-2701): a space is a "Komunita / Community" in psst
+                label={menuDisplayed ? _t("action|cancel") : _t("psst_communities|create")}
                 onClick={onNewClick}
                 isNarrow={isPanelCollapsed}
                 innerRef={handle}

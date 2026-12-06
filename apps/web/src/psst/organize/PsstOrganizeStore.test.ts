@@ -75,6 +75,21 @@ describe("PsstOrganizeStore", () => {
         expect(localStorage.getItem("psst_selected_folder")).toBe("ch");
     });
 
+    // PSST (R-2701)
+    it("selects the Communities tab and leaves it for All or a folder", () => {
+        store.start(client);
+        const updates = vi.fn();
+        store.on(PSST_ORGANIZE_UPDATE, updates);
+        expect(store.communitiesSelected).toBe(false);
+        store.selectCommunities();
+        expect(store.communitiesSelected).toBe(true);
+        expect(localStorage.getItem("psst_communities_tab")).toBe("1");
+        store.selectFolder(null); // "All"
+        expect(store.communitiesSelected).toBe(false);
+        expect(localStorage.getItem("psst_communities_tab")).toBeNull();
+        expect(updates).toHaveBeenCalledTimes(2);
+    });
+
     it("follows account data changes and drops a deleted selected folder", () => {
         const updates = vi.fn();
         store.on(PSST_ORGANIZE_UPDATE, updates);
