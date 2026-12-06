@@ -81,6 +81,10 @@ describe("<SecurityRoomSettingsTab />", () => {
         vi.spyOn(client.getCrypto()!, "isEncryptionEnabledInRoom").mockResolvedValue(false);
         client.getClientWellKnown.mockReturnValue(undefined);
         vi.spyOn(SettingsStore, "getValue").mockRestore();
+        // PSST (R-2701): psst turns knocking on by default; these upstream checks run without it
+        const realGetValue = SettingsStore.getValue.bind(SettingsStore);
+        vi.spyOn(SettingsStore, "getValue").mockImplementation(((name: string, ...rest: unknown[]) =>
+            name === "feature_ask_to_join" ? false : (realGetValue as any)(name, ...rest)) as never);
 
         await clearAllModals();
     });

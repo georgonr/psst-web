@@ -150,11 +150,11 @@ describe("<SpacePanel />", () => {
         });
         render(<SpacePanel />);
 
-        // Inspect the order of the rendered MetaSpaces, excluding the "Create a space" button.
+        // Inspect the order of the rendered MetaSpaces, excluding the "New community" button (PSST (R-2701): was "Create a space").
         const tree = screen.getByRole("tree", { name: "Spaces" });
         const spaceButtons = within(tree)
             .getAllByRole("treeitem")
-            .filter((el) => within(el).queryByRole("button", { name: "Create a space" }) === null);
+            .filter((el) => within(el).queryByRole("button", { name: "New community" }) === null);
 
         const metaSpaceLabels = Array.from(spaceButtons).map((li) =>
             within(li)

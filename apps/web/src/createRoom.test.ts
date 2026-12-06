@@ -254,7 +254,11 @@ describe("createRoom", () => {
             visibility: "private",
             initial_state: [
                 { state_key: "", type: "m.room.guest_access", content: { guest_access: "can_join" } },
-                { type: "m.space.parent", state_key: parentSpace.roomId, content: { canonical: true, via: [] } },
+                {
+                    type: "m.space.parent",
+                    state_key: parentSpace.roomId,
+                    content: { canonical: true, via: ["matrix.org"] },
+                },
                 { type: "m.room.history_visibility", content: { history_visibility: "invited" } },
             ],
             power_level_content_override: { events: POWER_LEVELS_WITH_CALL_MEMBER },
@@ -296,7 +300,11 @@ describe("createRoom", () => {
             visibility: "private",
             initial_state: [
                 { state_key: "", type: "m.room.guest_access", content: { guest_access: "can_join" } },
-                { type: "m.space.parent", state_key: parentSpace.roomId, content: { canonical: true, via: [] } },
+                {
+                    type: "m.space.parent",
+                    state_key: parentSpace.roomId,
+                    content: { canonical: true, via: ["matrix.org"] },
+                },
             ],
             power_level_content_override: { events: POWER_LEVELS_WITH_CALL_MEMBER },
         });
