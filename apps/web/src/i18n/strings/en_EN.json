@@ -4591,6 +4591,7 @@
         "filter_chat": "Chat",
         "filter_sender": "Sender",
         "footer": "You can only search the messages %(brand)s loaded and decrypted in this window since it was opened (indexed messages: %(number)s). The index is kept only in memory and never saved or sent; chats with disappearing messages are not indexed.",
+        "footer_saved": "You can search the messages %(brand)s loaded and decrypted on this device (indexed messages: %(number)s). The index is stored only in this browser or app, encrypted with a key that can't be read out of it, and it is deleted when you sign out. It is never sent anywhere; chats with disappearing messages are not indexed.",
         "hint": "Type a word or pick a filter.",
         "load_older": "Load older messages of this chat",
         "no_results": "No messages found.",

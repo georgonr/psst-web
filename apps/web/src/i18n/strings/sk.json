@@ -4645,6 +4645,7 @@
         "filter_chat": "Rozhovor",
         "filter_sender": "Odosielateľ",
         "footer": "Hľadať sa dá len v správach, ktoré %(brand)s v tomto okne od otvorenia načítala a dešifrovala (indexované správy: %(number)s). Index je len v pamäti, nikdy sa neukladá ani neodosiela; rozhovory s miznúcimi správami sa neindexujú.",
+        "footer_saved": "Hľadať sa dá v správach, ktoré %(brand)s na tomto zariadení načítala a dešifrovala (indexované správy: %(number)s). Index je uložený len v tomto prehliadači alebo aplikácii, zašifrovaný kľúčom, ktorý sa z neho nedá vyčítať, a pri odhlásení sa vymaže. Nikdy sa neodosiela; rozhovory s miznúcimi správami sa neindexujú.",
         "hint": "Napíšte slovo alebo vyberte filter.",
         "load_older": "Načítať staršie správy tohto rozhovoru",
         "no_results": "Nenašli sa žiadne správy.",

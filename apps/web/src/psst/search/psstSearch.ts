@@ -9,8 +9,13 @@ Please see LICENSE files in the repository root for full details.
  * PSST (R-2612, L2-14): feeds the in-memory search index from the decrypted events this client holds (live sync,
  * loaded history, "load older messages" in the search dialog). Edits replace, redactions remove; rooms with
  * disappearing messages are never indexed; a history cutoff (L2-18) drops the rows before it.
+ *
+ * PSST (R-2701): the index is also kept encrypted in IndexedDB (searchStore.ts) per account, loaded on start and
+ * updated with every change; after the first sync rows of rooms that are gone, became disappearing or were cut
+ * off are dropped. Logout deletes it (Lifecycle.clearStorage → deletePsstSearchDatabase).
  */
 
+import { logger } from "matrix-js-sdk/src/logger";
 import {
     type MatrixClient,
     type MatrixEvent,
@@ -23,12 +28,21 @@ import {
     RoomEvent,
 } from "matrix-js-sdk/src/matrix";
 
-import { type IndexedMessage, type IndexedMessageKind, MessageSearchIndex } from "./searchIndex";
+import { type IndexedMessage, type IndexedMessageKind, MessageSearchIndex, sameMessage } from "./searchIndex";
+import { PersistentSearchStore, type SearchStoreDeps, browserSearchStoreDeps } from "./searchStore";
 import { getRoomMaxLifetime } from "../../utils/psstRoomPrivacy";
 import { HISTORY_CUTOFF_ADVANCED, PsstHistoryCutoffStore } from "../history/historyCutoffStore";
 import { PsstNicknameStore } from "../contacts/nicknameStore";
 
 export const psstSearchIndex = new MessageSearchIndex();
+
+/** PSST (R-2701): the encrypted persisted index of the running session, if this browser can keep one. */
+let persistentStore: PersistentSearchStore | null = null;
+
+/** PSST (R-2701): whether the index of this session is kept (encrypted) across reloads. */
+export function psstSearchPersistent(): boolean {
+    return !!persistentStore && !persistentStore.isClosed;
+}
 
 const KIND_BY_MSGTYPE: Record<string, IndexedMessageKind> = {
     [MsgType.Text]: "text",
@@ -121,8 +135,47 @@ export async function loadOlder(client: MatrixClient, roomId: string, pages = 3)
     }
 }
 
-export function startPsstSearch(client: MatrixClient): () => void {
+export interface StartPsstSearchOptions {
+    /** IndexedDB + WebCrypto for the persisted index (tests pass fake-indexeddb); null = memory only. */
+    storeDeps?: SearchStoreDeps | null;
+    flushDelayMs?: number;
+    /** Resolves once the persisted index is loaded (or known to be unavailable). */
+    onReady?: (store: PersistentSearchStore | null) => void;
+}
+
+/** PSST (R-2701): rows from the persisted index that are not allowed any more are dropped after the first sync. */
+function prunePersisted(client: MatrixClient): void {
+    for (const roomId of psstSearchIndex.roomIds()) {
+        const room = client.getRoom(roomId);
+        const membership = room?.getMyMembership();
+        if (!room || !roomIndexable(room) || membership === "leave" || membership === "ban") {
+            psstSearchIndex.removeRoom(roomId);
+            continue;
+        }
+        const marker = PsstHistoryCutoffStore.instance.marker(roomId);
+        if (marker) psstSearchIndex.removeRoom(roomId, marker.clearedBeforeTs);
+    }
+}
+
+export function startPsstSearch(client: MatrixClient, options: StartPsstSearchOptions = {}): () => void {
     psstSearchIndex.wipe();
+    let stopped = false;
+    let store: PersistentSearchStore | null = null;
+    let loaded = false;
+    let synced = false;
+    let pruned = false;
+    // Changes made before the persisted index is loaded (null = removed).
+    const pending = new Map<string, IndexedMessage | null>();
+    psstSearchIndex.setObserver({
+        onUpsert: (message) => (store ? store.put(message) : pending.set(message.eventId, message)),
+        onRemove: (eventId) => (store ? store.remove(eventId) : pending.set(eventId, null)),
+    });
+    const maybePrune = (): void => {
+        if (pruned || !loaded || !synced || stopped) return;
+        pruned = true;
+        prunePersisted(client);
+    };
+
     const onTimeline = (event: MatrixEvent): void => indexEvent(client, event);
     const onDecrypted = (event: MatrixEvent): void => indexEvent(client, event);
     const onRedaction = (event: MatrixEvent): void => {
@@ -135,7 +188,60 @@ export function startPsstSearch(client: MatrixClient): () => void {
         if (!client.isInitialSyncComplete()) return;
         client.off(ClientEvent.Sync, onSync);
         for (const room of client.getRooms()) indexRoom(client, room);
+        synced = true;
+        maybePrune();
     };
+
+    // PSST (R-2701): load the encrypted index of this account (user ID + device ID).
+    const userId = client.getUserId();
+    const deviceId = client.getDeviceId();
+    const deps = options.storeDeps === undefined ? browserSearchStoreDeps() : options.storeDeps;
+    const open =
+        userId && deviceId && deps
+            ? PersistentSearchStore.open(`${userId}|${deviceId}`, deps, options.flushDelayMs)
+            : Promise.resolve(null);
+    void open
+        .then(async (opened) => {
+            if (!opened) return null;
+            if (stopped) {
+                opened.close();
+                return null;
+            }
+            const { messages } = await opened.load();
+            if (stopped) {
+                opened.close();
+                return null;
+            }
+            const persisted = new Map<string, IndexedMessage>();
+            for (const message of messages) {
+                persisted.set(message.eventId, message);
+                // What this session already indexed (or removed) is newer than the stored row.
+                if (!pending.has(message.eventId) && !psstSearchIndex.has(message.eventId))
+                    psstSearchIndex.restore(message);
+            }
+            store = opened;
+            persistentStore = opened;
+            for (const [eventId, message] of pending) {
+                if (!message) opened.remove(eventId);
+                else {
+                    const stored = persisted.get(eventId);
+                    if (!stored || !sameMessage(stored, message)) opened.put(message);
+                }
+            }
+            pending.clear();
+            return opened;
+        })
+        .catch((e) => {
+            logger.warn("PSST (R-2701): loading the persisted search index failed, search stays in memory", e);
+            return null;
+        })
+        .then((ready) => {
+            if (stopped) return;
+            loaded = true;
+            if (!ready) pending.clear();
+            maybePrune();
+            options.onReady?.(ready);
+        });
 
     client.on(RoomEvent.Timeline, onTimeline);
     client.on(MatrixEventEvent.Decrypted, onDecrypted);
@@ -144,11 +250,19 @@ export function startPsstSearch(client: MatrixClient): () => void {
     PsstHistoryCutoffStore.instance.on(HISTORY_CUTOFF_ADVANCED, onAdvance);
     onSync();
     return () => {
+        stopped = true;
         client.off(RoomEvent.Timeline, onTimeline);
         client.off(MatrixEventEvent.Decrypted, onDecrypted);
         client.off(RoomEvent.Redaction, onRedaction);
         client.off(ClientEvent.Sync, onSync);
         PsstHistoryCutoffStore.instance.off(HISTORY_CUTOFF_ADVANCED, onAdvance);
+        psstSearchIndex.setObserver(null);
         psstSearchIndex.wipe();
+        if (store) {
+            const closing = store;
+            if (persistentStore === closing) persistentStore = null;
+            // Write what is queued, then close (a logout deletes the database right after; it waits for this).
+            void closing.flush().finally(() => closing.close());
+        }
     };
 }
