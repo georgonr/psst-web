@@ -33,6 +33,7 @@ import { isMimeTypeAllowed } from "../../../utils/blobs";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
 import { isRoundVideo } from "../../../psst/media/roundVideo";
+import PsstRoundVideoBody from "../../../psst/media/PsstRoundVideoBody";
 
 type MBodyComponent = React.ComponentType<IBodyProps>;
 
@@ -114,7 +115,28 @@ function PreviewFileBody({ mxEvent, mediaEventHelper }: PreviewFileBodyProps): J
     );
 }
 
-export function VideoBodyFactory({
+export function VideoBodyFactory(
+    props: Readonly<
+        Pick<IBodyProps, "mxEvent" | "mediaEventHelper" | "forExport" | "inhibitInteraction" | "maxImageHeight">
+    >,
+): JSX.Element {
+    // PSST (R-2701): a round video plays inline in a circle with a progress ring in every timeline
+    if (!props.forExport && props.mediaEventHelper && isRoundVideo(props.mxEvent.getContent())) {
+        const compact = props.maxImageHeight !== undefined && props.maxImageHeight < 120; // reply previews (96), pinned banner (20)
+        return (
+            <PsstRoundVideoBody
+                mxEvent={props.mxEvent}
+                mediaEventHelper={props.mediaEventHelper}
+                inhibitInteraction={props.inhibitInteraction}
+                compact={compact}
+                compactSize={Math.min(props.maxImageHeight ?? 64, 64)}
+            />
+        );
+    }
+    return <StandardVideoBody {...props} />;
+}
+
+function StandardVideoBody({
     mxEvent,
     mediaEventHelper,
     forExport,

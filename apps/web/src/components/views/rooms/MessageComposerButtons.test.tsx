@@ -21,7 +21,14 @@ import { type RoomContextType } from "../../../contexts/RoomContext.ts";
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 
 // PSST (R-2612): GIF, round video, scheduled messages, search with filters
-const PSST_TOOLS = ["GIF", "Round video", "Schedule message", "Scheduled messages", "Search with filters"];
+// PSST (R-2701): the test DOM has no camera / MediaRecorder, so the round video entry is the disabled one
+const PSST_TOOLS = [
+    "GIF",
+    "Round video (not available here)",
+    "Schedule message",
+    "Scheduled messages",
+    "Search with filters",
+];
 
 describe("MessageComposerButtons", () => {
     // @ts-ignore - we're deliberately not implementing the whole interface here, but

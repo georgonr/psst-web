@@ -258,3 +258,160 @@ Please see LICENSE files in the repository root for full details.
     flex-wrap: wrap;
     gap: var(--cpd-space-2x);
 }
+
+/* PSST (R-2701): round video plays inline — circle, tap to play / pause, progress ring (all layouts, threads) */
+.psst_RoundVideoBody {
+    --psst-round-video-size: 200px;
+
+    display: block;
+    width: var(--psst-round-video-size);
+    max-width: 100%;
+}
+
+.psst_RoundVideoBody_circle {
+    position: relative;
+    display: block;
+    width: var(--psst-round-video-size);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-icon-on-solid-primary);
+
+    &:focus-visible {
+        outline: 2px solid var(--cpd-color-border-focused);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+}
+
+.psst_RoundVideoBody .psst_RoundVideoBody_video {
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    border-radius: 50%;
+    object-fit: cover;
+    aspect-ratio: auto;
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.psst_RoundVideoBody_ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke-width: 3;
+}
+
+.psst_RoundVideoBody_track {
+    stroke: transparent;
+}
+
+.psst_RoundVideoBody_progress {
+    stroke: var(--cpd-color-icon-accent-primary);
+    stroke-linecap: round;
+}
+
+.psst_RoundVideoBody_playing .psst_RoundVideoBody_track {
+    stroke: var(--cpd-color-alpha-gray-400);
+}
+
+.psst_RoundVideoBody_overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cpd-space-1x);
+    pointer-events: none;
+}
+
+.psst_RoundVideoBody_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 50%);
+
+    svg {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.psst_RoundVideoBody_label {
+    padding: 0 var(--cpd-space-2x);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 50%);
+    font: var(--cpd-font-body-xs-medium);
+}
+
+.psst_RoundVideoBody_loading .psst_RoundVideoBody_icon {
+    opacity: 0.6;
+}
+
+/* While playing the pause mark shows only on hover / keyboard focus */
+.psst_RoundVideoBody_pauseHint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    padding: 8px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 50%);
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.psst_RoundVideoBody_circle:hover .psst_RoundVideoBody_pauseHint,
+.psst_RoundVideoBody_circle:focus-visible .psst_RoundVideoBody_pauseHint {
+    opacity: 1;
+}
+
+/* IRC layout lines are low: keep the circle smaller */
+.mx_IRCLayout .psst_RoundVideoBody {
+    --psst-round-video-size: 160px;
+}
+
+/* Reply previews / pinned banner: a small static circle */
+.psst_RoundVideoBody_compact {
+    display: inline-block;
+    border-radius: 50%;
+    overflow: hidden;
+    vertical-align: middle;
+    background: var(--cpd-color-bg-subtle-secondary);
+
+    .psst_RoundVideoBody_poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+}
+
+/* Composer: the round video entry when this browser can't record (the tooltip says why) */
+.psst_RoundVideo_unavailable {
+    opacity: 0.5;
+}

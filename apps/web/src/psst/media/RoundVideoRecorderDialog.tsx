@@ -22,8 +22,10 @@ import {
     ROUND_VIDEO_MIN_MS,
     ROUND_VIDEO_SIDE,
     ROUND_VIDEO_VIDEO_BPS,
+    type RoundVideoRecordingBlocker,
     centerSquare,
-    pickRecorderMimeType,
+    currentRecordingEnvironment,
+    roundVideoRecordingSupport,
     roundVideoExtras,
     roundVideoFileName,
 } from "./roundVideo";
@@ -31,9 +33,23 @@ import { formatSeconds } from "./VoiceTrimDialog";
 
 /** The MP4 type this browser can record, or null (then round videos are only displayed here). */
 export function roundVideoRecorderType(): string | null {
-    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) return null;
-    if (typeof HTMLCanvasElement === "undefined" || !("captureStream" in HTMLCanvasElement.prototype)) return null;
-    return pickRecorderMimeType((t) => MediaRecorder.isTypeSupported(t));
+    // PSST (R-2701): one check shared with the composer button, which is hidden (with the reason) when it fails
+    const support = roundVideoRecordingSupport(currentRecordingEnvironment());
+    return support.supported ? support.mimeType : null;
+}
+
+/** PSST (R-2701): the reason round videos can't be recorded here, for the tooltip and the dialog. */
+export function roundVideoBlockerText(blocker: RoundVideoRecordingBlocker, brand: string): string {
+    switch (blocker) {
+        case "no_camera":
+            return _t("psst_media|round_video_blocker_no_camera");
+        case "no_recorder":
+            return _t("psst_media|round_video_blocker_no_recorder", { brand });
+        case "no_crop":
+            return _t("psst_media|round_video_blocker_no_crop", { brand });
+        case "no_mp4":
+            return _t("psst_media|round_video_unsupported", { brand });
+    }
 }
 
 interface Props {
@@ -200,9 +216,11 @@ export default function RoundVideoRecorderDialog({ room, relation, onFinished }:
 
     let body: JSX.Element;
     switch (phase.kind) {
-        case "unsupported":
-            body = <p>{_t("psst_media|round_video_unsupported", { brand })}</p>;
+        case "unsupported": {
+            const support = roundVideoRecordingSupport(currentRecordingEnvironment());
+            body = <p>{roundVideoBlockerText(support.supported ? "no_mp4" : support.blocker, brand)}</p>;
             break;
+        }
         case "denied":
             body = <p>{_t("psst_media|round_video_permission_denied", { brand })}</p>;
             break;
