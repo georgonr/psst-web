@@ -9,9 +9,8 @@ Please see LICENSE files in the repository root for full details.
  * PSST (R-2612, L2-14): local message search — diacritics- and case-insensitive word-prefix search with filters
  * (chat / sender / photos / files / links), like iOS MessageSearchIndex.
  *
- * Web / desktop keep this index ONLY IN MEMORY: it holds the decrypted messages psst loaded in this session and is
- * gone when psst is closed — no decrypted text is written to IndexedDB or localStorage. (psst desktop's own Seshat
- * index is encrypted on disk; the psst search does not add a second copy.)
+ * PSST (R-2701): the index is searched in memory; an observer (psstSearch.ts) persists every change encrypted in
+ * IndexedDB (searchStore.ts), so it survives a reload. Nothing is stored in plaintext.
  */
 
 import { containsLink, fold, snippet, tokens, type Snippet } from "../common/fold";
@@ -65,14 +64,52 @@ interface Row {
     hasLink: boolean;
 }
 
+/** PSST (R-2701): told about every real change (used to persist the index). */
+export interface SearchIndexObserver {
+    onUpsert(message: IndexedMessage): void;
+    onRemove(eventId: string): void;
+}
+
+export function sameMessage(a: IndexedMessage, b: IndexedMessage): boolean {
+    return (
+        a.eventId === b.eventId &&
+        a.roomId === b.roomId &&
+        a.senderId === b.senderId &&
+        a.ts === b.ts &&
+        a.kind === b.kind &&
+        a.body === b.body
+    );
+}
+
 export class MessageSearchIndex {
     private rows = new Map<string, Row>();
+    private observer: SearchIndexObserver | null = null;
+
+    public setObserver(observer: SearchIndexObserver | null): void {
+        this.observer = observer;
+    }
 
     public get count(): number {
         return this.rows.size;
     }
 
     public upsert(message: IndexedMessage): void {
+        const existing = this.rows.get(message.eventId);
+        if (existing && sameMessage(existing.message, message)) return; // re-indexing an unchanged event
+        this.set(message);
+        this.observer?.onUpsert(message);
+    }
+
+    /** PSST (R-2701): puts a row loaded from the persisted index (not reported to the observer). */
+    public restore(message: IndexedMessage): void {
+        this.set(message);
+    }
+
+    public get(eventId: string): IndexedMessage | undefined {
+        return this.rows.get(eventId)?.message;
+    }
+
+    private set(message: IndexedMessage): void {
         this.rows.set(message.eventId, {
             message,
             words: tokens(message.body),
@@ -81,7 +118,7 @@ export class MessageSearchIndex {
     }
 
     public remove(eventId: string): void {
-        this.rows.delete(eventId);
+        if (this.rows.delete(eventId)) this.observer?.onRemove(eventId);
     }
 
     public has(eventId: string): boolean {
@@ -90,11 +127,11 @@ export class MessageSearchIndex {
 
     public removeRoom(roomId: string, upToTs?: number): void {
         for (const [id, row] of this.rows) {
-            if (row.message.roomId === roomId && (upToTs === undefined || row.message.ts <= upToTs))
-                this.rows.delete(id);
+            if (row.message.roomId === roomId && (upToTs === undefined || row.message.ts <= upToTs)) this.remove(id);
         }
     }
 
+    /** Empties the memory only (the persisted index stays; logout deletes it separately). */
     public wipe(): void {
         this.rows.clear();
     }

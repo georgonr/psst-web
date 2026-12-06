@@ -75,3 +75,73 @@ export function centerSquare(width: number, height: number): [number, number, nu
     const side = Math.min(width, height);
     return [Math.floor((width - side) / 2), Math.floor((height - side) / 2), side];
 }
+
+/**
+ * PSST (R-2701): why this browser can't record round videos, or null when it can.
+ * - `no_camera`: no `navigator.mediaDevices.getUserMedia` (old browser, or a page that isn't https);
+ * - `no_recorder`: no `MediaRecorder`;
+ * - `no_crop`: no `HTMLCanvasElement.captureStream` (needed for the square crop);
+ * - `no_mp4`: MediaRecorder can't write MP4 / H.264 — Firefox records only WebM, which iOS can't play.
+ */
+export type RoundVideoRecordingBlocker = "no_camera" | "no_recorder" | "no_crop" | "no_mp4";
+
+export interface RoundVideoRecordingEnvironment {
+    hasGetUserMedia: boolean;
+    hasMediaRecorder: boolean;
+    hasCanvasCapture: boolean;
+    isTypeSupported: (type: string) => boolean;
+}
+
+export type RoundVideoRecordingSupport =
+    | { supported: true; mimeType: string }
+    | { supported: false; blocker: RoundVideoRecordingBlocker };
+
+/** PSST (R-2701): whether (and with which MP4 type) round videos can be recorded in this environment. */
+export function roundVideoRecordingSupport(env: RoundVideoRecordingEnvironment): RoundVideoRecordingSupport {
+    if (!env.hasGetUserMedia) return { supported: false, blocker: "no_camera" };
+    if (!env.hasMediaRecorder) return { supported: false, blocker: "no_recorder" };
+    if (!env.hasCanvasCapture) return { supported: false, blocker: "no_crop" };
+    const mimeType = pickRecorderMimeType(env.isTypeSupported);
+    return mimeType ? { supported: true, mimeType } : { supported: false, blocker: "no_mp4" };
+}
+
+/** PSST (R-2701): the environment of this browser / psst desktop. */
+export function currentRecordingEnvironment(): RoundVideoRecordingEnvironment {
+    const hasMediaRecorder = typeof MediaRecorder !== "undefined";
+    return {
+        hasGetUserMedia: typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getUserMedia === "function",
+        hasMediaRecorder,
+        hasCanvasCapture: typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype,
+        isTypeSupported: (type) => hasMediaRecorder && MediaRecorder.isTypeSupported(type),
+    };
+}
+
+/**
+ * PSST (R-2701): the playing length in seconds. Fragmented MP4 from MediaRecorder (Chrome) often reports an
+ * infinite or missing duration, so the event's `info.duration` (ms) is the fallback.
+ */
+export function roundVideoDurationSeconds(elementDuration: number | undefined, infoDurationMs: unknown): number {
+    if (elementDuration !== undefined && Number.isFinite(elementDuration) && elementDuration > 0)
+        return elementDuration;
+    if (typeof infoDurationMs === "number" && Number.isFinite(infoDurationMs) && infoDurationMs > 0)
+        return infoDurationMs / 1000;
+    return 0;
+}
+
+/** PSST (R-2701): played fraction 0…1 for the progress ring (0 while the length is unknown). */
+export function roundVideoProgress(currentTime: number, durationSeconds: number): number {
+    if (!(durationSeconds > 0) || !Number.isFinite(currentTime) || currentTime <= 0) return 0;
+    return Math.min(1, currentTime / durationSeconds);
+}
+
+/** PSST (R-2701): `stroke-dashoffset` of a ring with the given circumference at a played fraction. */
+export function ringDashOffset(progress: number, circumference: number): number {
+    const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+    return circumference * (1 - p);
+}
+
+/** PSST (R-2701): "0:07" / "1:00" — the remaining time shown on the inline player. */
+export function formatClock(seconds: number): string {
+    const s = Math.max(0, Math.ceil(Number.isFinite(seconds) ? seconds : 0));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}

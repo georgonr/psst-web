@@ -183,11 +183,13 @@ const config: Omit<Writable<Configuration>, "electronFuses"> & {
         // PSST (D94, D97): psst texts in the macOS camera / microphone / location permission dialogs (without them
         // macOS shows no explanation, or a generic one)
         extendInfo: {
+            // PSST (R-2701): round video messages are recorded with the camera and microphone too
             NSCameraUsageDescription:
-                "psst používa kameru len počas videohovorov. / psst uses the camera only during video calls.",
+                "psst používa kameru len počas videohovorov a pri nahrávaní okrúhlych videospráv. / " +
+                "psst uses the camera only during video calls and when recording round video messages.",
             NSMicrophoneUsageDescription:
-                "psst používa mikrofón len počas hovorov a pri nahrávaní hlasových správ. / " +
-                "psst uses the microphone only during calls and when recording voice messages.",
+                "psst používa mikrofón len počas hovorov a pri nahrávaní hlasových a okrúhlych videospráv. / " +
+                "psst uses the microphone only during calls and when recording voice and round video messages.",
             NSLocationUsageDescription:
                 "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. / " +
                 "psst uses your location only when you send it to a chat or start live sharing.",

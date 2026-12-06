@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
  * and the waiting scheduled messages (L2-09), search with filters (L2-14).
  */
 
-import React, { type JSX, type ReactElement, useContext } from "react";
+import React, { type JSX, type ReactElement, useContext, useId } from "react";
 import { type IEventRelation, type Room, THREAD_RELATION_TYPE } from "matrix-js-sdk/src/matrix";
 import {
     CalendarIcon,
@@ -24,7 +24,11 @@ import { _t } from "../languageHandler";
 import Modal from "../Modal";
 import { CollapsibleButton, OverflowMenuContext } from "../components/views/rooms/CollapsibleButton";
 import GifPickerDialog from "./gif/GifPickerDialog";
-import RoundVideoRecorderDialog from "./media/RoundVideoRecorderDialog";
+import RoundVideoRecorderDialog, { roundVideoBlockerText } from "./media/RoundVideoRecorderDialog";
+import { currentRecordingEnvironment, roundVideoRecordingSupport } from "./media/roundVideo";
+import SdkConfig from "../SdkConfig";
+import AccessibleButton from "../components/views/elements/AccessibleButton";
+import { IconizedContextMenuOption } from "../components/views/context_menus/IconizedContextMenu";
 import { ScheduleMessageDialog, ScheduledMessagesDialog } from "./schedule/ScheduleDialogs";
 import PsstSearchDialog from "./search/PsstSearchDialog";
 
@@ -56,6 +60,46 @@ function GifButton({ room, relation }: ToolProps): JSX.Element {
 
 function RoundVideoButton({ room, relation }: ToolProps): JSX.Element {
     const closeMenu = useCloseMenu();
+    const inOverflowMenu = !!useContext(OverflowMenuContext);
+    const reasonId = useId();
+    // PSST (R-2701): no camera / MediaRecorder / MP4 recording here → no record action; a disabled entry says why
+    const support = roundVideoRecordingSupport(currentRecordingEnvironment());
+    if (!support.supported) {
+        const reason = roundVideoBlockerText(support.blocker, SdkConfig.get().brand);
+        const title = _t("psst_media|round_video_unavailable");
+        return inOverflowMenu ? (
+            <IconizedContextMenuOption
+                className="psst_RoundVideo_unavailable"
+                data-testid="psst-round-video-unavailable"
+                icon={<VideoCallIcon />}
+                label={title}
+                title={title}
+                caption={reason}
+                aria-describedby={reasonId}
+                disabled
+                onClick={null}
+            >
+                <span id={reasonId} hidden>
+                    {reason}
+                </span>
+            </IconizedContextMenuOption>
+        ) : (
+            <AccessibleButton
+                className="mx_MessageComposer_button psst_RoundVideo_unavailable"
+                data-testid="psst-round-video-unavailable"
+                title={title}
+                caption={reason}
+                aria-describedby={reasonId}
+                disabled
+                onClick={null}
+            >
+                <VideoCallIcon />
+                <span id={reasonId} hidden>
+                    {reason}
+                </span>
+            </AccessibleButton>
+        );
+    }
     return (
         <CollapsibleButton
             className="mx_MessageComposer_button"

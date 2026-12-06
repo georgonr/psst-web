@@ -19,7 +19,7 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import { Action } from "../../dispatcher/actions";
 import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload";
 import { type SearchCategory, SEARCH_CATEGORIES } from "./searchIndex";
-import { loadOlder, psstSearchIndex } from "./psstSearch";
+import { loadOlder, psstSearchIndex, psstSearchPersistent } from "./psstSearch";
 import { PsstNicknameStore } from "../contacts/nicknameStore";
 import { personName } from "../contacts/nicknames";
 import { type Snippet } from "../common/fold";
@@ -195,7 +195,12 @@ export default function PsstSearchDialog({ room, onFinished }: Props): JSX.Eleme
                         {_t("psst_search|load_older")}
                     </AccessibleButton>
                 ))}
-            <p className="psst_hint">{_t("psst_search|footer", { brand, number: psstSearchIndex.count })}</p>
+            <p className="psst_hint">
+                {/* PSST (R-2701): saved encrypted where IndexedDB + WebCrypto exist, otherwise in memory as before */}
+                {psstSearchPersistent()
+                    ? _t("psst_search|footer_saved", { brand, number: psstSearchIndex.count })
+                    : _t("psst_search|footer", { brand, number: psstSearchIndex.count })}
+            </p>
         </BaseDialog>
     );
 }

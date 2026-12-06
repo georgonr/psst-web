@@ -35,6 +35,7 @@ import { encryptPickleKey } from "./utils/tokens/pickling";
 import * as StorageManager from "./utils/StorageManager.ts";
 import type BasePlatform from "./BasePlatform.ts";
 import * as createMatrixClientModule from "./utils/createMatrixClient";
+import * as PsstSearchStore from "./psst/search/searchStore";
 
 const { logout, restoreSessionFromStorage, setLoggedIn } = Lifecycle;
 
@@ -742,6 +743,13 @@ describe("Lifecycle", () => {
             await Promise.all([loggedOut, loggedIn]);
 
             expect(localStorage.getItem("mx_user_id")).toEqual(userId);
+        });
+
+        it("PSST (R-2701): logout deletes the encrypted psst search index", async () => {
+            const deleteIndex = vi.spyOn(PsstSearchStore, "deletePsstSearchDatabase").mockResolvedValue();
+            await Lifecycle.onLoggedOut();
+            expect(deleteIndex).toHaveBeenCalled();
+            deleteIndex.mockRestore();
         });
 
         it("should still log in after a logout failed to clear storage", async () => {

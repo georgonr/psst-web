@@ -70,6 +70,7 @@ import { clearUploadedMediaCache } from "./utils/UploadedMediaCache";
 import { CallStatusListener } from "./CallStatusListener.ts";
 import { CallStore } from "./stores/CallStore.ts";
 import { ModuleApi } from "./modules/Api.ts";
+import { deletePsstSearchDatabase } from "./psst/search/searchStore";
 
 const HOMESERVER_URL_KEY = "mx_hs_url";
 const ID_SERVER_URL_KEY = "mx_is_url";
@@ -1297,6 +1298,8 @@ export async function clearStorage(opts?: { deleteEverything?: boolean }): Promi
     });
 
     await EventIndexPeg.deleteEventIndex();
+    // PSST (R-2701): the encrypted psst search index (and its key) goes with the session
+    await deletePsstSearchDatabase();
     await cli.clearStores();
 }
 
