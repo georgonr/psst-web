@@ -21,6 +21,8 @@ import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { MediaPreviewAccountSettings } from "../user/MediaPreviewAccountSettings";
 import { openClearHistoryDialog } from "../../../../../psst/history/ClearHistoryDialog";
+import { PsstWelcomeSettings } from "../../../../../psst/rooms/PsstWelcome";
+import DMRoomMap from "../../../../../utils/DMRoomMap";
 
 interface IProps {
     room: Room;
@@ -90,6 +92,8 @@ export default class GeneralRoomSettingsTab extends React.Component<IProps, ISta
             <SettingsTab data-testid="General">
                 <SettingsSection heading={_t("common|general")}>
                     <RoomProfileSettings roomId={room.roomId} />
+                    {/* PSST (R-2701, B1): the welcome message of a group or channel (not for direct chats) */}
+                    {!DMRoomMap.shared()?.getUserIdForRoomId(room.roomId) && <PsstWelcomeSettings room={room} />}
                 </SettingsSection>
 
                 <SettingsSection heading={_t("room_settings|general|aliases_section")}>

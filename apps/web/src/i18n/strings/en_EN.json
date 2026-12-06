@@ -1949,6 +1949,52 @@
         "title_placeholder": "E.g. Shopping",
         "untitled": "Checklist"
     },
+    "psst_communities": {
+        "add_existing_open": "Open to community members",
+        "add_existing_open_description": "Invite-only chats you add become joinable by community members with one tap.",
+        "admin_add": "Add admin",
+        "admin_add_placeholder": "Choose a member",
+        "admin_failed": "The admins could not be changed.",
+        "admin_partial": "Done. These rooms could not be changed (no permission): %(rooms)s",
+        "admin_remove": "Remove admin",
+        "admins": "Admins",
+        "admins_footer": "Admins manage the community and post announcements. psst also makes them admins in the community rooms where your own permissions allow it.",
+        "announcements_name": "Announcements",
+        "communities": "Communities",
+        "communities_empty": "You are not in any community yet.",
+        "community": "Community",
+        "copy_link": "Copy link",
+        "create": "New community",
+        "create_approval": "Join on approval",
+        "create_approval_description": "People ask to join and an admin approves them.",
+        "create_explainer": "A community brings your groups and channels together. It gets an announcements channel where its admins post.",
+        "create_failed": "The community could not be created.",
+        "create_link": "Anyone with the link",
+        "create_link_description": "People join through the community link. The community is not listed anywhere.",
+        "group_access": "Who can join",
+        "group_access_approval": "Private — on approval",
+        "group_access_members": "For community members",
+        "invite_link": "Invite link",
+        "join": "Join",
+        "join_failed": "Joining failed.",
+        "leave": "Leave community",
+        "link_copied": "Link copied",
+        "members": {
+            "one": "%(count)s member",
+            "other": "%(count)s members"
+        },
+        "new_channel": "New channel in this community",
+        "open": "Open",
+        "remove_child": "Remove from community",
+        "remove_confirm": "Remove %(name)s from the community and from all its rooms where you can?",
+        "remove_done": "Removed from the community.",
+        "remove_failed_rooms": "Could not remove from these rooms (no permission): %(rooms)s",
+        "remove_member": "Remove from community",
+        "remove_reason": "Removed from the community",
+        "request_join": "Request to join",
+        "request_pending": "Request sent",
+        "welcome_footer": "New members of the community see it in the announcements channel."
+    },
     "psst_location": {
         "permission_explanation": "psst uses your location only when you send it to a chat or start live sharing. Only the people in the chat can see it; in encrypted chats it is encrypted."
     },
@@ -2035,21 +2081,13 @@
         "channel_access_public": "Anyone with the link",
         "channel_access_public_footer": "The channel is not listed anywhere; people join through its psst.pro link.",
         "channel_anchor_body": "💬 Comments on a post in %(channel)s: “%(excerpt)s”\n%(link)s",
-        "channel_banner_admin": {
-            "one": "Members: %(count)s · you can post",
-            "other": "Members: %(count)s · you can post"
-        },
         "channel_banner_discussion": "Discussion",
-        "channel_banner_member": {
-            "one": "Members: %(count)s · only admins post",
-            "other": "Members: %(count)s · only admins post"
-        },
         "channel_banner_title": "Channel",
         "channel_comment_failed": "The comment could not be sent.",
         "channel_comments_a11y": "%(label)s, open comments",
         "channel_comments_count": {
-            "one": "Comments: %(count)s",
-            "other": "Comments: %(count)s"
+            "one": "%(count)s comment",
+            "other": "%(count)s comments"
         },
         "channel_comments_none": "Comment",
         "channel_create_access": "Who can join",
@@ -2071,10 +2109,20 @@
         "channel_discussion_room_name": "%(name)s – discussion",
         "channel_discussion_room_topic": "Comments on the posts of the channel %(name)s",
         "channel_info_discussion": "Open discussion group",
+        "channel_link": "Channel link",
+        "channel_link_copied": "Link copied",
+        "channel_mute": "Mute",
         "channel_react_a11y": "React with %(reaction)s",
         "channel_reaction_failed": "The reaction could not be sent.",
+        "channel_subscribers": {
+            "one": "%(count)s subscriber",
+            "other": "%(count)s subscribers"
+        },
+        "channel_unmute": "Unmute",
         "discussion_banner": "Comments on the posts of a channel.",
         "discussion_banner_open": "Open channel",
+        "forwarded_from": "Forwarded from %(channel)s",
+        "forwarded_from_channel": "Forwarded from a channel",
         "home_new_channel": "New channel",
         "topics_all": "All",
         "topics_close": "Close topic",
@@ -2098,7 +2146,17 @@
             "one": "Closed (%(count)s)",
             "other": "Closed (%(count)s)"
         },
-        "topics_title": "Topics"
+        "topics_title": "Topics",
+        "welcome_card_title": "Welcome",
+        "welcome_counter": "%(count)s / %(max)s",
+        "welcome_failed": "The welcome message could not be saved.",
+        "welcome_footer": "New members see it when they join. It stays end-to-end encrypted: after someone joins, the psst apps of admins and moderators send it again for them, so it appears once one of them is online.",
+        "welcome_off": "Turn off",
+        "welcome_on": "On",
+        "welcome_placeholder": "Text of the welcome message",
+        "welcome_save": "Save",
+        "welcome_title": "Welcome message",
+        "welcome_too_long": "At most %(max)s characters."
     },
     "quick_settings": {
         "all_settings": "All settings",

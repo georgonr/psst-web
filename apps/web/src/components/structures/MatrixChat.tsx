@@ -72,6 +72,7 @@ import { showToast as showNotificationsToast } from "../../toasts/DesktopNotific
 import { psstMaybeAutoOpenAlerts } from "../../utils/PsstAlerts";
 import { startPsstScreenProtection } from "../../utils/PsstScreenProtection";
 import { startPsstR2612b } from "../../psst/startPsstR2612b";
+import { startPsstR2701 } from "../../psst/startPsstR2701";
 import { type OpenToTabPayload } from "../../dispatcher/payloads/OpenToTabPayload";
 import ErrorDialog from "../views/dialogs/ErrorDialog";
 import {
@@ -227,6 +228,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     private stopPsstScreenProtection?: () => void;
     /** PSST (R-2612): stops custom names, history cutoffs, scheduled messages and the local search */
     private stopPsstR2612b?: () => void;
+    // PSST (R-2701): announcements auto-join (communities) and welcome re-posts
+    private stopPsstR2701?: () => void;
     private firstSyncPromise: PromiseWithResolvers<void>;
 
     private screenAfterLogin?: IScreen;
@@ -1604,6 +1607,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         // PSST (R-2612)
         this.stopPsstR2612b?.();
         this.stopPsstR2612b = undefined;
+        this.stopPsstR2701?.();
+        this.stopPsstR2701 = undefined;
     }
 
     /**
@@ -1644,6 +1649,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         // PSST (R-2612): custom names, history cutoffs, scheduled messages, local search
         this.stopPsstR2612b?.();
         this.stopPsstR2612b = startPsstR2612b(cli);
+        this.stopPsstR2701?.();
+        this.stopPsstR2701 = startPsstR2701(cli);
 
         // If the client has already completed its initial sync — e.g. this is a repeat WillStartClient for a client
         // that is already running — it won't emit another `Prepared`, so resolve firstSyncPromise straight away

@@ -1932,6 +1932,53 @@
         "title_placeholder": "Napr. Nákup",
         "untitled": "Zoznam úloh"
     },
+    "psst_communities": {
+        "add_existing_open": "Sprístupniť členom komunity",
+        "add_existing_open_description": "Do pridaných chatov iba pre pozvaných sa členovia komunity budú môcť pripojiť jedným ťuknutím.",
+        "admin_add": "Pridať správcu",
+        "admin_add_placeholder": "Vyberte člena",
+        "admin_failed": "Správcov sa nepodarilo zmeniť.",
+        "admin_partial": "Hotovo. Tieto miestnosti sa nepodarilo zmeniť (chýba oprávnenie): %(rooms)s",
+        "admin_remove": "Odobrať správcu",
+        "admins": "Správcovia",
+        "admins_footer": "Správcovia spravujú komunitu a píšu oznámenia. psst ich nastaví za správcov aj v miestnostiach komunity, kde vám to vaše oprávnenia dovoľujú.",
+        "announcements_name": "Oznámenia",
+        "communities": "Komunity",
+        "communities_empty": "Zatiaľ nie ste v žiadnej komunite.",
+        "community": "Komunita",
+        "copy_link": "Kopírovať odkaz",
+        "create": "Nová komunita",
+        "create_approval": "Vstup na schválenie",
+        "create_approval_description": "Ľudia požiadajú o vstup a správca ich schváli.",
+        "create_explainer": "Komunita spája vaše skupiny a kanály. Dostane kanál Oznámenia, do ktorého píšu jej správcovia.",
+        "create_failed": "Komunitu sa nepodarilo vytvoriť.",
+        "create_link": "Ktokoľvek s odkazom",
+        "create_link_description": "Ľudia sa pripoja cez odkaz na komunitu. Komunita nie je nikde zverejnená.",
+        "group_access": "Kto sa môže pripojiť",
+        "group_access_approval": "Súkromná — na schválenie",
+        "group_access_members": "Pre členov komunity",
+        "invite_link": "Odkaz na pozvanie",
+        "join": "Pridať sa",
+        "join_failed": "Pripojenie sa nepodarilo.",
+        "leave": "Opustiť komunitu",
+        "link_copied": "Odkaz skopírovaný",
+        "members": {
+            "one": "%(count)s člen",
+            "few": "%(count)s členovia",
+            "other": "%(count)s členov"
+        },
+        "new_channel": "Nový kanál v tejto komunite",
+        "open": "Otvoriť",
+        "remove_child": "Odobrať z komunity",
+        "remove_confirm": "Odstrániť používateľa %(name)s z komunity a zo všetkých jej miestností, kde to môžete?",
+        "remove_done": "Odstránené z komunity.",
+        "remove_failed_rooms": "Z týchto miestností sa odstrániť nepodarilo (chýba oprávnenie): %(rooms)s",
+        "remove_member": "Odstrániť z komunity",
+        "remove_reason": "Odstránený z komunity",
+        "request_join": "Požiadať o vstup",
+        "request_pending": "Žiadosť odoslaná",
+        "welcome_footer": "Noví členovia komunity ju uvidia v kanáli Oznámenia."
+    },
     "psst_location": {
         "permission_explanation": "psst použije vašu polohu, len keď ju sami pošlete do rozhovoru alebo spustíte živé zdieľanie. Vidia ju len účastníci rozhovoru; v šifrovaných rozhovoroch je šifrovaná."
     },
@@ -2020,24 +2067,14 @@
         "channel_access_public": "Ktokoľvek s odkazom",
         "channel_access_public_footer": "Kanál nie je nikde zverejnený v zozname; ľudia sa pripájajú cez jeho odkaz psst.pro.",
         "channel_anchor_body": "💬 Komentáre k príspevku v kanáli %(channel)s: „%(excerpt)s“\n%(link)s",
-        "channel_banner_admin": {
-            "one": "Členovia: %(count)s · môžete prispievať",
-            "few": "Členovia: %(count)s · môžete prispievať",
-            "other": "Členovia: %(count)s · môžete prispievať"
-        },
         "channel_banner_discussion": "Diskusia",
-        "channel_banner_member": {
-            "one": "Členovia: %(count)s · prispievajú iba správcovia",
-            "few": "Členovia: %(count)s · prispievajú iba správcovia",
-            "other": "Členovia: %(count)s · prispievajú iba správcovia"
-        },
         "channel_banner_title": "Kanál",
         "channel_comment_failed": "Komentár sa nepodarilo odoslať.",
         "channel_comments_a11y": "%(label)s, otvoriť komentáre",
         "channel_comments_count": {
-            "one": "Komentáre: %(count)s",
-            "few": "Komentáre: %(count)s",
-            "other": "Komentáre: %(count)s"
+            "one": "%(count)s komentár",
+            "few": "%(count)s komentáre",
+            "other": "%(count)s komentárov"
         },
         "channel_comments_none": "Komentovať",
         "channel_create_access": "Kto sa môže pripojiť",
@@ -2059,10 +2096,21 @@
         "channel_discussion_room_name": "%(name)s – diskusia",
         "channel_discussion_room_topic": "Komentáre k príspevkom kanála %(name)s",
         "channel_info_discussion": "Otvoriť diskusnú skupinu",
+        "channel_link": "Odkaz na kanál",
+        "channel_link_copied": "Odkaz skopírovaný",
+        "channel_mute": "Stlmiť",
         "channel_react_a11y": "Reagovať %(reaction)s",
         "channel_reaction_failed": "Reakciu sa nepodarilo odoslať.",
+        "channel_subscribers": {
+            "one": "%(count)s odberateľ",
+            "few": "%(count)s odberatelia",
+            "other": "%(count)s odberateľov"
+        },
+        "channel_unmute": "Zrušiť stlmenie",
         "discussion_banner": "Komentáre k príspevkom kanála.",
         "discussion_banner_open": "Otvoriť kanál",
+        "forwarded_from": "Preposlané z %(channel)s",
+        "forwarded_from_channel": "Preposlané z kanála",
         "home_new_channel": "Nový kanál",
         "topics_all": "Všetko",
         "topics_close": "Uzavrieť tému",
@@ -2088,7 +2136,17 @@
             "few": "Uzavreté (%(count)s)",
             "other": "Uzavreté (%(count)s)"
         },
-        "topics_title": "Témy"
+        "topics_title": "Témy",
+        "welcome_card_title": "Vitajte",
+        "welcome_counter": "%(count)s / %(max)s",
+        "welcome_failed": "Uvítaciu správu sa nepodarilo uložiť.",
+        "welcome_footer": "Noví členovia ju uvidia po pripojení. Zostáva šifrovaná end-to-end: po pripojení nového člena ju aplikácie psst správcov a moderátorov pošlú znova, takže sa zobrazí, keď je niektorý z nich online.",
+        "welcome_off": "Vypnúť",
+        "welcome_on": "Zapnutá",
+        "welcome_placeholder": "Text uvítacej správy",
+        "welcome_save": "Uložiť",
+        "welcome_title": "Uvítacia správa",
+        "welcome_too_long": "Najviac %(max)s znakov."
     },
     "quick_settings": {
         "all_settings": "Všetky nastavenia",
