@@ -76,6 +76,7 @@ import SpacePillButton from "./SpacePillButton.tsx";
 import { useRoomName } from "../../hooks/useRoomName.ts";
 import MultiInviter from "../../utils/MultiInviter.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
+import { PsstCommunityPanel } from "../../psst/communities/PsstCommunityPanel";
 
 interface IProps {
     space: Room;
@@ -290,6 +291,8 @@ const SpaceLanding: React.FC<{ space: Room }> = ({ space }) => {
                 </div>
             </div>
             <RoomTopic room={space} className="mx_SpaceRoomView_landing_topic" />
+            {/* PSST (R-2701): announcements, invite link, admins, welcome message, new channel, leave */}
+            <PsstCommunityPanel space={space} />
 
             <SpaceHierarchy space={space} showRoom={showRoom} additionalButtons={addRoomButton} />
         </div>

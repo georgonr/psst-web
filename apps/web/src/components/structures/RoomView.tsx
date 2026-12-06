@@ -94,6 +94,7 @@ import { WidgetLayoutStore } from "../../stores/widgets/WidgetLayoutStore";
 import { getKeyBindingsManager } from "../../KeyBindingsManager";
 import { objectHasDiff } from "../../utils/objects";
 import SpaceRoomView from "./SpaceRoomView";
+import { isCommunitySummary, PsstCommunityPreview } from "../../psst/communities/PsstCommunityPreview";
 import { type IOpts } from "../../createRoom";
 import EditorStateTransfer from "../../utils/EditorStateTransfer";
 import ErrorDialog from "../views/dialogs/ErrorDialog";
@@ -2272,6 +2273,21 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 // We have no room object for this room, only the ID.
                 // We've got to this room by following a link, possibly a third party invite.
                 const roomAlias = this.state.roomAlias;
+                // PSST (R-2701): a community (space) link — psst.pro/c/… or /r/… — shows the community preview
+                if (!this.state.roomLoadError && isCommunitySummary(this.state.roomSummary)) {
+                    return (
+                        <div className="mx_RoomView">
+                            <ErrorBoundary>
+                                <PsstCommunityPreview
+                                    summary={this.state.roomSummary}
+                                    viaServers={this.roomViewStore.getViaServers()}
+                                    joining={this.state.joining}
+                                    onJoin={this.onJoinButtonClicked}
+                                />
+                            </ErrorBoundary>
+                        </div>
+                    );
+                }
                 return (
                     <div className="mx_RoomView">
                         <ErrorBoundary>

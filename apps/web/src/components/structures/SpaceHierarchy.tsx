@@ -33,7 +33,6 @@ import {
     GuestAccess,
     HistoryVisibility,
     type HierarchyRoom,
-    JoinRule,
 } from "matrix-js-sdk/src/matrix";
 import { RoomHierarchy } from "matrix-js-sdk/src/room-hierarchy";
 import classNames from "classnames";
@@ -73,6 +72,8 @@ import SettingsStore from "../../settings/SettingsStore";
 import { filterBoolean } from "../../utils/arrays.ts";
 import { type RoomViewStore } from "../../stores/RoomViewStore.tsx";
 import RoomContext from "../../contexts/RoomContext.ts";
+import { childAction, sortCommunityChildren } from "../../psst/communities/communities";
+import { announcementsRoomIdOf } from "../../psst/communities/communityEvents";
 
 interface IProps {
     space: Room;
@@ -139,6 +140,24 @@ const Tile: React.FC<ITileProps> = ({
         }
     };
 
+    // PSST (R-2701): Otvoriť / Pridať sa / Požiadať o vstup / pending request
+    const [knocked, setKnocked] = useState(false);
+    const myMembership = knocked ? KnownMembership.Knock : cli?.getRoom(room.room_id)?.getMyMembership();
+    const psstAction = childAction(joinedRoom ? KnownMembership.Join : myMembership, room.join_rule);
+    const onKnockClick = async (ev: ButtonEvent): Promise<void> => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        setBusy(true);
+        try {
+            await cli.knockRoom(room.room_id, { viaServers: [cli.getDomain() ?? "psst.pro"] });
+            setKnocked(true);
+        } catch (e) {
+            logger.warn("psst: request to join failed", e);
+        } finally {
+            setBusy(false);
+        }
+    };
+
     let button: ReactElement;
     if (busy) {
         button = (
@@ -153,9 +172,21 @@ const Tile: React.FC<ITileProps> = ({
                 <Spinner size={24} />
             </AccessibleButton>
         );
-    } else if (joinedRoom || room.join_rule === JoinRule.Knock) {
-        // If the room is knockable, show the "View" button even if we are not a member; that
-        // allows us to reuse the "request to join" UX in RoomView.
+    } else if (psstAction === "pending") {
+        // PSST (R-2701): a request to join is pending
+        button = (
+            <AccessibleButton disabled={true} onClick={null} kind="primary_outline" tabIndex={isActive ? 0 : -1}>
+                {_t("psst_communities|request_pending")}
+            </AccessibleButton>
+        );
+    } else if (psstAction === "knock") {
+        // PSST (R-2701): "Požiadať o vstup / Request to join" knocks right here (POST /knock)
+        button = (
+            <AccessibleButton onClick={onKnockClick} kind="primary" onFocus={onFocus} tabIndex={isActive ? 0 : -1}>
+                {_t("psst_communities|request_join")}
+            </AccessibleButton>
+        );
+    } else if (joinedRoom) {
         button = (
             <AccessibleButton
                 onClick={onPreviewClick}
@@ -163,13 +194,13 @@ const Tile: React.FC<ITileProps> = ({
                 onFocus={onFocus}
                 tabIndex={isActive ? 0 : -1}
             >
-                {_t("action|view")}
+                {_t("psst_communities|open")}
             </AccessibleButton>
         );
     } else {
         button = (
             <AccessibleButton onClick={onJoinClick} kind="primary" onFocus={onFocus} tabIndex={isActive ? 0 : -1}>
-                {_t("action|join")}
+                {_t("psst_communities|join")}
             </AccessibleButton>
         );
     }
@@ -521,15 +552,21 @@ export const HierarchyLevel: React.FC<IHierarchyLevelProps> = ({
     const space = cli.getRoom(root.room_id);
     const hasPermissions = space?.currentState.maySendStateEvent(EventType.SpaceChild, cli.getSafeUserId());
 
-    const sortedChildren = filterBoolean(
-        sortBy(root.children_state, (ev) => {
-            return getChildOrder(ev.content.order, ev.origin_server_ts, ev.state_key);
-        }).map((ev) => {
-            const hierarchyRoom = hierarchy.roomMap.get(ev.state_key);
-            if (!hierarchyRoom || !roomSet.has(hierarchyRoom)) return null;
-            // Find the most up-to-date info for this room, if it has been upgraded and we know about it.
-            return toLocalRoom(cli, hierarchyRoom, hierarchy);
-        }),
+    // PSST (R-2701): in a community the announcements channel comes first, then the joined rooms, then the others
+    const sortedChildren = sortCommunityChildren(
+        filterBoolean(
+            sortBy(root.children_state, (ev) => {
+                return getChildOrder(ev.content.order, ev.origin_server_ts, ev.state_key);
+            }).map((ev) => {
+                const hierarchyRoom = hierarchy.roomMap.get(ev.state_key);
+                if (!hierarchyRoom || !roomSet.has(hierarchyRoom)) return null;
+                // Find the most up-to-date info for this room, if it has been upgraded and we know about it.
+                return toLocalRoom(cli, hierarchyRoom, hierarchy);
+            }),
+        ),
+        (r) => r.room_id,
+        (id) => cli.getRoom(id)?.getMyMembership() === KnownMembership.Join,
+        announcementsRoomIdOf(space),
     );
 
     const newParents = new Set(parents).add(root.room_id);

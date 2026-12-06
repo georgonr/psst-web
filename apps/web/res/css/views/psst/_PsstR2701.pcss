@@ -1,0 +1,166 @@
+/*
+Copyright 2026 MACET, s.r.o. (psst)
+
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/* PSST (R-2701): communities, welcome message, forwarded channel posts */
+
+/* Community screen (space landing) */
+.mx_PsstCommunityPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-3x);
+    margin: var(--cpd-space-4x) 0;
+}
+
+.mx_PsstCommunityPanel_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_PsstCommunityPanel_link {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+    word-break: break-all;
+}
+
+.mx_PsstCommunityPanel_section h3 {
+    margin: 0 0 var(--cpd-space-1x);
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_PsstCommunityPanel_admins {
+    list-style: none;
+    margin: 0 0 var(--cpd-space-2x);
+    padding: 0;
+
+    li {
+        display: flex;
+        gap: var(--cpd-space-2x);
+        align-items: center;
+        padding: var(--cpd-space-1x) 0;
+    }
+}
+
+.mx_PsstCommunityPanel_footer {
+    margin: var(--cpd-space-1x) 0 0;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+/* Community preview (psst.pro/c/… before joining) */
+.mx_PsstCommunityPreview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    max-width: 480px;
+    margin: var(--cpd-space-16x) auto;
+    padding: var(--cpd-space-6x);
+    text-align: center;
+}
+
+.mx_PsstCommunityPreview_kind,
+.mx_PsstCommunityPreview_members {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_PsstCommunityPreview_name {
+    margin: 0;
+    font: var(--cpd-font-heading-md-semibold);
+}
+
+.mx_PsstCommunityPreview_topic {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+/* "Komunity / Communities" tab of the chat list */
+.mx_PsstCommunityList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-1x);
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
+    overflow-y: auto;
+}
+
+.mx_PsstCommunityList_item {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    padding: var(--cpd-space-2x);
+    border-radius: 8px;
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+.mx_PsstCommunityList_name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--cpd-font-body-md-medium);
+}
+
+.mx_PsstCommunityList_empty {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_PsstCommunityList_create {
+    margin-top: var(--cpd-space-2x);
+}
+
+/* Welcome card of a new member */
+.mx_PsstWelcomeCard {
+    position: relative;
+    margin: var(--cpd-space-2x) var(--cpd-space-4x);
+    padding: var(--cpd-space-3x) var(--cpd-space-10x) var(--cpd-space-3x) var(--cpd-space-4x);
+    border-radius: 12px;
+    background-color: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_PsstWelcomeCard_title {
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_PsstWelcomeCard_body {
+    margin-top: var(--cpd-space-1x);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.mx_PsstWelcomeCard_close {
+    position: absolute;
+    top: var(--cpd-space-2x);
+    right: var(--cpd-space-3x);
+    color: var(--cpd-color-icon-secondary);
+}
+
+.mx_PsstWelcomeSettings_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_PsstWelcomeSettings_tooLong,
+.mx_PsstWelcomeSettings_error {
+    color: var(--cpd-color-text-critical-primary);
+}
+
+/* "Forwarded from <channel>" */
+.mx_PsstForwardedFrom {
+    display: block;
+    margin-bottom: var(--cpd-space-1x);
+    font: var(--cpd-font-body-sm-regular);
+}

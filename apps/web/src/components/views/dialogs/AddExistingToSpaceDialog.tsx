@@ -35,6 +35,7 @@ import { useSettingValue } from "../../../hooks/useSettings";
 import { filterBoolean } from "../../../utils/arrays";
 import { type NonEmptyArray } from "../../../@types/common";
 import { SDKContextClass } from "../../../contexts/SDKContextClass.ts";
+import { addChildToCommunity } from "../../../psst/communities/communityEvents";
 
 // These values match CSS
 const ROW_HEIGHT = 32 + 12;
@@ -153,6 +154,8 @@ export const AddExistingToSpace: React.FC<IAddExistingToSpaceProps> = ({
     const [progress, setProgress] = useState<number | null>(null);
     const [error, setError] = useState(false);
     const [query, setQuery] = useState("");
+    // PSST (R-2701): "Sprístupniť členom komunity / Open to community members" for invite-only rooms (default on)
+    const [psstOpenToMembers, setPsstOpenToMembers] = useState(true);
     const lcQuery = query.toLowerCase().trim();
 
     const existingSubspacesSet = useMemo(
@@ -205,19 +208,22 @@ export const AddExistingToSpace: React.FC<IAddExistingToSpaceProps> = ({
         let error = false;
 
         for (const room of selectedToAdd) {
-            const via = calculateRoomVia(room);
+            // PSST (R-2701): child (via = own server) + canonical parent when allowed + optionally restricted to the
+            // community; subspaces keep Element's plain child link
+            const add = (): Promise<unknown> =>
+                room.isSpaceRoom()
+                    ? SDKContextClass.instance.spaceStore.addRoomToSpace(space, room.roomId, calculateRoomVia(room))
+                    : addChildToCommunity(cli, space, room.roomId, { openToMembers: psstOpenToMembers });
             try {
-                await SDKContextClass.instance.spaceStore
-                    .addRoomToSpace(space, room.roomId, via)
-                    .catch(async (e): Promise<void> => {
-                        if (e.errcode === "M_LIMIT_EXCEEDED") {
-                            await sleep(e.data.retry_after_ms);
-                            await SDKContextClass.instance.spaceStore.addRoomToSpace(space, room.roomId, via); // retry
-                            return;
-                        }
+                await add().catch(async (e): Promise<void> => {
+                    if (e.errcode === "M_LIMIT_EXCEEDED") {
+                        await sleep(e.data.retry_after_ms);
+                        await add(); // retry
+                        return;
+                    }
 
-                        throw e;
-                    });
+                    throw e;
+                });
                 setProgress((i) => (i ?? 0) + 1);
             } catch (e) {
                 logger.error("Failed to add rooms to space", e);
@@ -278,7 +284,19 @@ export const AddExistingToSpace: React.FC<IAddExistingToSpaceProps> = ({
 
         footer = (
             <>
-                <span>{footerPrompt}</span>
+                <span>
+                    {footerPrompt}
+                    {/* PSST (R-2701) */}
+                    {[...selectedToAdd].some((r) => !r.isSpaceRoom() && r.getJoinRule() === "invite") && (
+                        <StyledCheckbox
+                            checked={psstOpenToMembers}
+                            onChange={(e) => setPsstOpenToMembers(e.target.checked)}
+                            title={_t("psst_communities|add_existing_open_description")}
+                        >
+                            {_t("psst_communities|add_existing_open")}
+                        </StyledCheckbox>
+                    )}
+                </span>
 
                 {button}
             </>

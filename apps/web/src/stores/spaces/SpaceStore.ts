@@ -19,7 +19,7 @@ import {
     type ISendEventResponse,
     type EmptyObject,
 } from "matrix-js-sdk/src/matrix";
-import { KnownMembership } from "matrix-js-sdk/src/types";
+import { KnownMembership, type SpaceChildEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { AsyncStoreWithClient } from "../AsyncStoreWithClient";
@@ -62,6 +62,7 @@ import { type SwitchSpacePayload } from "../../dispatcher/payloads/SwitchSpacePa
 import { type AfterLeaveRoomPayload } from "../../dispatcher/payloads/AfterLeaveRoomPayload";
 import { type SDKContextClass } from "../../contexts/SDKContextClass";
 import { ModuleApi } from "../../modules/Api.ts";
+import { spaceChildContent } from "../../psst/communities/communities";
 
 const ACTIVE_SPACE_LS_KEY = "mx_active_space";
 
@@ -343,13 +344,11 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
     };
 
     public addRoomToSpace(space: Room, roomId: string, via: string[], suggested = false): Promise<ISendEventResponse> {
+        // PSST (R-2701): `{"via":[…]}` for a plain child, `suggested` only when true (shared spec R-2701)
         return this.matrixClient!.sendStateEvent(
             space.roomId,
             EventType.SpaceChild,
-            {
-                via,
-                suggested,
-            },
+            spaceChildContent(suggested ? { via, suggested } : { via }) as SpaceChildEventContent,
             roomId,
         );
     }

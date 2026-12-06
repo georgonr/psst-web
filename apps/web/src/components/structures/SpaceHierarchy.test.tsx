@@ -365,23 +365,21 @@ describe("SpaceHierarchy", () => {
             expect(client.joinRoom).toHaveBeenCalledWith(room3.roomId, expect.any(Object));
         });
 
-        it("should take user to view room for unjoined knockable rooms", async () => {
-            vi.spyOn(dispatcher, "dispatch");
+        // PSST (R-2701): "Požiadať o vstup / Request to join" knocks right in the community screen
+        it("should request to join unjoined knockable rooms", async () => {
+            vi.mocked(client.knockRoom).mockResolvedValue({ room_id: hierarchyKnockRoom1.room_id });
 
             const { getByText } = render(getComponent());
             // Wait for spinners to go away
             await waitForElementToBeRemoved(screen.getAllByRole("progressbar"));
-            const button = getByText("Knock room")!
-                .closest("li")!
-                .querySelector(".mx_AccessibleButton_kind_primary_outline")!;
+            const button = getByText("Knock room")!.closest("li")!.querySelector(".mx_AccessibleButton_kind_primary")!;
+            expect(button.textContent).toBe("Request to join");
             fireEvent.click(button);
 
-            expect(defaultProps.showRoom).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.anything(),
-                hierarchyKnockRoom1.room_id,
-                undefined,
+            await waitFor(() =>
+                expect(client.knockRoom).toHaveBeenCalledWith(hierarchyKnockRoom1.room_id, expect.anything()),
             );
+            expect(await screen.findByText("Request sent")).toBeInTheDocument();
         });
 
         it("should not render cycles", async () => {

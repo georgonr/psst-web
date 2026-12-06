@@ -30,8 +30,6 @@ import {
 
 import * as createRoomModule from "../../../createRoom";
 import SpaceCreateMenu, { createSpace } from "./SpaceCreateMenu";
-import { UIFeature } from "../../../settings/UIFeature";
-import SettingsStore from "../../../settings/SettingsStore";
 
 describe("<SpaceCreateMenu />", () => {
     let client: MockedObject<MatrixClient>;
@@ -58,71 +56,93 @@ describe("<SpaceCreateMenu />", () => {
         expect(asFragment()).toMatchSnapshot();
     });
 
-    it("should be able to create a public space", async () => {
+    // PSST (R-2701): the menu creates a psst community (space + announcements channel + eu.macet.psst.community)
+    it("should create a community open to anyone with the link", async () => {
         const onFinished = vi.fn();
-        client.createRoom.mockResolvedValue({ room_id: "!room:id" });
+        client.createRoom
+            .mockResolvedValueOnce({ room_id: "!space:server" })
+            .mockResolvedValueOnce({ room_id: "!ann:server" })
+            .mockResolvedValueOnce({ room_id: "!disc:server" });
+        client.sendStateEvent = vi.fn().mockResolvedValue({ event_id: "$state" });
         const { getByText, getByLabelText } = render(
             <SpaceCreateMenu onFinished={onFinished} />,
             withClientContextRenderOptions(client),
         );
-        await userEvent.click(getByText("Public"));
+        await userEvent.click(getByText("Anyone with the link"));
         await userEvent.type(getByLabelText("Name"), "My Name");
-        await userEvent.type(getByLabelText("Address"), "foobar");
         await userEvent.type(getByLabelText("Description"), "A description");
         await userEvent.click(getByText("Create"));
         expect(onFinished).toHaveBeenCalledTimes(1);
-        expect(client.createRoom).toHaveBeenCalledWith({
+        const userId = client.getSafeUserId();
+        expect(client.createRoom).toHaveBeenNthCalledWith(1, {
             creation_content: { type: "m.space" },
-            initial_state: [
-                { content: { guest_access: "can_join" }, state_key: "", type: "m.room.guest_access" },
-                { content: { history_visibility: "world_readable" }, type: "m.room.history_visibility" },
-            ],
             name: "My Name",
+            topic: "A description",
+            preset: "private_chat",
+            visibility: "private",
+            initial_state: [
+                { type: "m.room.join_rules", state_key: "", content: { join_rule: "public" } },
+                { type: "m.room.history_visibility", state_key: "", content: { history_visibility: "shared" } },
+            ],
             power_level_content_override: {
                 events_default: 100,
+                state_default: 100,
                 invite: 0,
+                kick: 100,
+                ban: 100,
+                redact: 100,
+                users: { [userId]: 100 },
             },
-            preset: "public_chat",
-            room_alias_name: "my-namefoobar",
-            topic: "A description",
-            visibility: "private",
         });
+        // the announcements channel is restricted to the space
+        const channelOptions = client.createRoom.mock.calls[1][0];
+        expect(channelOptions.name).toBe("Announcements");
+        expect(channelOptions.initial_state).toContainEqual({
+            type: "m.room.join_rules",
+            state_key: "",
+            content: { join_rule: "restricted", allow: [{ type: "m.room_membership", room_id: "!space:server" }] },
+        });
+        const server = userId.split(":")[1];
+        expect(client.sendStateEvent).toHaveBeenCalledWith(
+            "!space:server",
+            "m.space.child",
+            { via: [server], order: "0", suggested: true },
+            "!ann:server",
+        );
+        expect(client.sendStateEvent).toHaveBeenCalledWith(
+            "!ann:server",
+            "m.space.parent",
+            { canonical: true, via: [server] },
+            "!space:server",
+        );
+        expect(client.sendStateEvent).toHaveBeenCalledWith(
+            "!space:server",
+            "eu.macet.psst.community",
+            { announcements: "!ann:server", version: 1 },
+            "",
+        );
     });
 
-    it("should be prompted to automatically create a private space when configured", async () => {
-        const realGetValue = SettingsStore.getValue;
-        vi.spyOn(SettingsStore, "getValue").mockImplementation((name, roomId) => {
-            if (name === UIFeature.AllowCreatingPublicSpaces) {
-                return false;
-            }
-            return realGetValue(name, roomId);
-        });
+    it("should create a community with join on approval", async () => {
         const onFinished = vi.fn();
-        client.createRoom.mockResolvedValue({ room_id: "!room:id" });
+        client.createRoom.mockResolvedValue({ room_id: "!space:server" });
+        client.sendStateEvent = vi.fn().mockResolvedValue({ event_id: "$state" });
         const { getByText, getByLabelText } = render(
             <SpaceCreateMenu onFinished={onFinished} />,
             withClientContextRenderOptions(client),
         );
+        await userEvent.click(getByText("Join on approval"));
         await userEvent.type(getByLabelText("Name"), "My Name");
-        await userEvent.type(getByLabelText("Description"), "A description");
         await userEvent.click(getByText("Create"));
         expect(onFinished).toHaveBeenCalledTimes(1);
-        expect(client.createRoom).toHaveBeenCalledWith({
-            creation_content: { type: "m.space" },
-            initial_state: [
-                { content: { guest_access: "can_join" }, state_key: "", type: "m.room.guest_access" },
-                { content: { history_visibility: "invited" }, type: "m.room.history_visibility" },
-            ],
-            name: "My Name",
-            power_level_content_override: {
-                events_default: 100,
-                invite: 50,
-            },
-            room_alias_name: undefined,
-            preset: "private_chat",
-            topic: "A description",
-            visibility: "private",
+        const options = client.createRoom.mock.calls[0][0];
+        expect(options.initial_state?.[0]).toEqual({
+            type: "m.room.join_rules",
+            state_key: "",
+            content: { join_rule: "knock" },
         });
+        expect(options.power_level_content_override?.invite).toBe(100);
+        expect(options.topic).toBeUndefined();
     });
 
     it("should pass name and topic at the top level when creating a space", async () => {

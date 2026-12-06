@@ -462,12 +462,22 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
                             <JoinRuleDropdown
                                 label={_t("create_room|room_visibility_label")}
                                 labelInvite={_t("create_room|join_rule_invite")}
+                                // PSST (R-2701): in a community "Pre členov komunity / For community members" (default)
+                                // and "Súkromná — na schválenie / Private — on approval" (knock)
                                 labelKnock={
-                                    this.askToJoinEnabled ? _t("room_settings|security|join_rule_knock") : undefined
+                                    this.askToJoinEnabled
+                                        ? this.props.parentSpace
+                                            ? _t("psst_communities|group_access_approval")
+                                            : _t("room_settings|security|join_rule_knock")
+                                        : undefined
                                 }
                                 labelPublic={this.allowCreatingPublicRooms ? _t("common|public_room") : undefined}
                                 labelRestricted={
-                                    this.supportsRestricted ? _t("create_room|join_rule_restricted") : undefined
+                                    this.supportsRestricted
+                                        ? this.props.parentSpace
+                                            ? _t("psst_communities|group_access_members")
+                                            : _t("create_room|join_rule_restricted")
+                                        : undefined
                                 }
                                 value={this.state.joinRule}
                                 onChange={this.onJoinRuleChange}

@@ -47,7 +47,8 @@ export const shouldShowSpaceSettings = (space: Room): boolean => {
 export const makeSpaceParentEvent = (room: Room, canonical = false): ICreateRoomStateEvent => ({
     type: EventType.SpaceParent,
     content: {
-        via: calculateRoomVia(room),
+        // PSST (R-2701): `via` is the server of the user's own ID, the same as on psst iOS / Android
+        via: room.client.getDomain() ? [room.client.getDomain()!] : calculateRoomVia(room),
         canonical: canonical,
     },
     state_key: room.roomId,

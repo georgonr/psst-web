@@ -445,7 +445,8 @@ describe("<CreateRoomDialog />", () => {
             // Set room name and visibility.
             fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Restricted Room" } });
             fireEvent.click(screen.getByLabelText("Room visibility"));
-            fireEvent.click(screen.getByRole("option", { name: "Standard" }));
+            // PSST (R-2701): restricted to the community is "For community members"
+            fireEvent.click(screen.getByRole("option", { name: "For community members" }));
 
             fireEvent.click(screen.getByText("Create room"));
             await flushPromises();

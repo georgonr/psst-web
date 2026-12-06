@@ -755,7 +755,8 @@ export const SETTINGS: Settings = {
     "feature_ask_to_join": {
         isFeature: true,
         labsGroup: LabGroup.Rooms,
-        default: false,
+        // PSST (R-2701): knocking is on — community groups "on approval", requests listed for the group's admins
+        default: true,
         displayName: _td("labs|ask_to_join"),
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
         supportedLevelsAreOrdered: true,

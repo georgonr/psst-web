@@ -13,11 +13,13 @@ Please see LICENSE files in the repository root for full details.
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
+import { startPsstCommunities } from "./communities/communityService";
 import { startPsstWelcome } from "./rooms/welcomeEvents";
 
 export function startPsstR2701(client: MatrixClient): () => void {
     const stops: Array<() => void> = [];
     for (const [name, start] of [
+        ["communities", startPsstCommunities],
         ["welcome", startPsstWelcome],
     ] as const) {
         try {

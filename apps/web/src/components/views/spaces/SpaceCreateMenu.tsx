@@ -16,7 +16,6 @@ import React, {
     useState,
     type ChangeEvent,
     type ReactNode,
-    useEffect,
 } from "react";
 import {
     RoomType,
@@ -43,11 +42,10 @@ import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import defaultDispatcher from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
-import { Filter } from "../dialogs/spotlight/Filter";
-import { type OpenSpotlightPayload } from "../../../dispatcher/payloads/OpenSpotlightPayload.ts";
-import { useSettingValue } from "../../../hooks/useSettings.ts";
-import { UIFeature } from "../../../settings/UIFeature.ts";
 import SpacePillButton from "../../structures/SpacePillButton.tsx";
+import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
+import { createCommunity } from "../../../psst/communities/communityEvents";
+import { type PsstCommunityJoinRule } from "../../../psst/communities/communities";
 
 export const createSpace = async (
     client: MatrixClient,
@@ -201,10 +199,8 @@ const SpaceCreateMenu: React.FC<{
     onFinished(this: void): void;
 }> = ({ onFinished }) => {
     const cli = useMatrixClientContext();
-    const settingAllowPublicSpaces = useSettingValue(UIFeature.AllowCreatingPublicSpaces);
-    const [visibility, setVisibility] = useState<Visibility | null>(
-        settingAllowPublicSpaces === false ? Visibility.Private : null,
-    );
+    // PSST (R-2701): always start with the choice of how people join (no public spaces, no directory search)
+    const [visibility, setVisibility] = useState<Visibility | null>(null);
     const [busy, setBusy] = useState<boolean>(false);
 
     const [name, setName] = useState("");
@@ -213,18 +209,9 @@ const SpaceCreateMenu: React.FC<{
     const spaceAliasField = useRef<RoomAliasField>(null);
     const [avatar, setAvatar] = useState<File | undefined>(undefined);
     const [topic, setTopic] = useState<string>("");
-
-    const [supportsSpaceFiltering, setSupportsSpaceFiltering] = useState(true); // assume it does until we find out it doesn't
-    useEffect(() => {
-        void cli
-            .isVersionSupported("v1.4")
-            .then((supported) => {
-                return supported || cli.doesServerSupportUnstableFeature("org.matrix.msc3827.stable");
-            })
-            .then((supported) => {
-                setSupportsSpaceFiltering(supported);
-            });
-    }, [cli]);
+    // PSST (R-2701): a community is "anyone with the link" (join rule public) or "join on approval" (knock)
+    const [psstJoinRule, setPsstJoinRule] = useState<PsstCommunityJoinRule>("public");
+    const [psstError, setPsstError] = useState<string | null>(null);
 
     const onSpaceCreateClick = async (e: ButtonEvent): Promise<void> => {
         e.preventDefault();
@@ -250,19 +237,24 @@ const SpaceCreateMenu: React.FC<{
             return;
         }
 
-        try {
-            await createSpace(cli, name, visibility === Visibility.Public, alias, topic, avatar);
-
-            onFinished();
-        } catch (e) {
-            logger.error(e);
+        // PSST (R-2701): the community space, its announcements channel and eu.macet.psst.community
+        setPsstError(null);
+        const result = await createCommunity(
+            cli,
+            { name, topic, joinRule: psstJoinRule, creatorUserId: cli.getSafeUserId() },
+            avatar,
+        );
+        if (!result.ok) {
+            logger.error("psst: creating the community failed", result.error);
+            setPsstError(_t("psst_communities|create_failed"));
+            setBusy(false);
+            return;
         }
-    };
-
-    const onSearchClick = (): void => {
-        defaultDispatcher.dispatch<OpenSpotlightPayload>({
-            action: Action.OpenSpotlight,
-            initialFilter: Filter.PublicSpaces,
+        onFinished();
+        defaultDispatcher.dispatch<ViewRoomPayload>({
+            action: Action.ViewRoom,
+            room_id: result.spaceId,
+            metricsTrigger: "Created",
         });
     };
 
@@ -270,48 +262,47 @@ const SpaceCreateMenu: React.FC<{
     if (visibility === null) {
         body = (
             <React.Fragment>
-                <h2>{_t("create_space|label")}</h2>
-                <p>{_t("create_space|explainer")}</p>
+                {/* PSST (R-2701): "Komunita" — anyone with the link, or join on approval; never in a directory */}
+                <h2>{_t("psst_communities|create")}</h2>
+                <p>{_t("psst_communities|create_explainer")}</p>
 
                 <SpacePillButton
                     icon={<PublicIcon />}
-                    title={_t("common|public")}
-                    description={_t("create_space|public_description")}
-                    onClick={() => setVisibility(Visibility.Public)}
+                    title={_t("psst_communities|create_link")}
+                    description={_t("psst_communities|create_link_description")}
+                    onClick={() => {
+                        setPsstJoinRule("public");
+                        setVisibility(Visibility.Private);
+                    }}
                 />
                 <SpacePillButton
                     icon={<LockSolidIcon />}
-                    title={_t("common|private")}
-                    description={_t("create_space|private_description")}
-                    onClick={() => setVisibility(Visibility.Private)}
+                    title={_t("psst_communities|create_approval")}
+                    description={_t("psst_communities|create_approval_description")}
+                    onClick={() => {
+                        setPsstJoinRule("knock");
+                        setVisibility(Visibility.Private);
+                    }}
                 />
 
-                {supportsSpaceFiltering && (
-                    <AccessibleButton kind="primary_outline" onClick={onSearchClick}>
-                        {_t("create_space|search_public_button")}
-                    </AccessibleButton>
-                )}
             </React.Fragment>
         );
     } else {
         body = (
             <React.Fragment>
-                {settingAllowPublicSpaces && (
-                    <AccessibleButton
-                        className="mx_SpaceCreateMenu_back"
-                        onClick={() => setVisibility(null)}
-                        title={_t("action|go_back")}
-                    >
-                        <ChevronLeftIcon />
-                    </AccessibleButton>
-                )}
+                {/* PSST (R-2701): always back to the choice of how people join */}
+                <AccessibleButton
+                    className="mx_SpaceCreateMenu_back"
+                    onClick={() => setVisibility(null)}
+                    title={_t("action|go_back")}
+                >
+                    <ChevronLeftIcon />
+                </AccessibleButton>
 
                 <h2>
-                    {visibility === Visibility.Public
-                        ? _t("create_space|public_heading")
-                        : settingAllowPublicSpaces
-                          ? _t("create_space|private_heading")
-                          : _t("create_space|private_only_heading")}
+                    {psstJoinRule === "knock"
+                        ? _t("psst_communities|create_approval")
+                        : _t("psst_communities|create_link")}
                 </h2>
                 <p>
                     {_t("create_space|add_details_prompt")} {_t("create_space|add_details_prompt_2")}
@@ -332,6 +323,7 @@ const SpaceCreateMenu: React.FC<{
                     aliasFieldRef={spaceAliasField}
                 />
 
+                {psstError && <div className="mx_SpaceCreateMenu_error">{psstError}</div>}
                 <AccessibleButton kind="primary" onClick={onSpaceCreateClick} disabled={busy}>
                     {busy ? _t("create_space|creating") : _t("action|create")}
                 </AccessibleButton>

@@ -22,7 +22,11 @@ import ElementPermalinkConstructor from "./ElementPermalinkConstructor";
 import SdkConfig from "../../SdkConfig";
 import { ELEMENT_URL_PATTERN } from "../../linkify-matrix";
 import MatrixSchemePermalinkConstructor from "./MatrixSchemePermalinkConstructor";
-import PsstPermalinkConstructor, { isPsstPermalink, isPsstPermalinkPrefix } from "./PsstPermalinkConstructor";
+import PsstPermalinkConstructor, {
+    isPsstPermalink,
+    isPsstPermalinkPrefix,
+    PSST_PERMALINK_HOST,
+} from "./PsstPermalinkConstructor";
 
 /**
  * PSST (D111): the psst web app's own URL. Until D111 psst's `permalink_prefix` was this URL, so Element-style
@@ -140,6 +144,12 @@ export class RoomPermalinkCreator {
     }
 
     public forShareableRoom(): string {
+        // PSST (R-2701): a community (space) is shared as https://psst.pro/c/<alias or ID>?via=<own server>
+        const constructor = getPermalinkConstructor();
+        if (this.room?.isSpaceRoom() && constructor instanceof PsstPermalinkConstructor) {
+            const server = this.room.client.getDomain() ?? PSST_PERMALINK_HOST;
+            return constructor.forCommunity(this.room.getCanonicalAlias() ?? this.roomId, [server]);
+        }
         if (this.room) {
             // Prefer to use canonical alias for permalink if possible
             const alias = this.room.getCanonicalAlias();

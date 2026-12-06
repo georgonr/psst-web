@@ -21,6 +21,7 @@ import { useMuteButtonViewModel } from "../../../viewmodels/right_panel/user_inf
 import { useBanButtonViewModel } from "../../../viewmodels/right_panel/user_info/admin/UserInfoBanButtonViewModel";
 import { useRoomKickButtonViewModel } from "../../../viewmodels/right_panel/user_info/admin/UserInfoKickButtonViewModel";
 import { useRedactMessagesButtonViewModel } from "../../../viewmodels/right_panel/user_info/admin/UserInfoRedactButtonViewModel";
+import { PsstRemoveFromCommunityButton } from "../../../../psst/communities/PsstRemoveFromCommunity";
 
 const Container: React.FC<{
     children: ReactNode;
@@ -159,7 +160,18 @@ export const UserInfoAdminToolsContainer: React.FC<IBaseRoomProps> = ({
         return <div />;
     }
 
-    if (vm.shouldShowKickButton) {
+    if (vm.shouldShowKickButton && room.isSpaceRoom()) {
+        // PSST (R-2701): in a community, "Remove from community" (its rooms too) instead of a plain kick
+        kickButton = (
+            <PsstRemoveFromCommunityButton
+                space={room}
+                member={member}
+                isUpdating={isUpdating}
+                startUpdating={startUpdating}
+                stopUpdating={stopUpdating}
+            />
+        );
+    } else if (vm.shouldShowKickButton) {
         kickButton = (
             <RoomKickButton
                 room={room}

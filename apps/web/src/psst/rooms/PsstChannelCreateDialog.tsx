@@ -6,6 +6,8 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX, useState } from "react";
+import { type Room } from "matrix-js-sdk/src/matrix";
+import { logger } from "matrix-js-sdk/src/logger";
 
 import { _t } from "../../languageHandler";
 import BaseDialog from "../../components/views/dialogs/BaseDialog";
@@ -27,16 +29,19 @@ import {
     validateChannelRequest,
 } from "./channels";
 import { createChannel } from "./channelEvents";
+import { addChildToCommunity } from "../communities/communityEvents";
 
 interface Props {
     onFinished: (created?: boolean) => void;
+    /** PSST (R-2701): create the channel in this community (a child; "only invited" becomes "community members"). */
+    community?: Room;
 }
 
 /**
  * PSST (R-2612, L2-02): "New channel" — name, description, who can join, address. Creates the channel room and its
  * encrypted discussion group and links them.
  */
-export function PsstChannelCreateDialog({ onFinished }: Props): JSX.Element {
+export function PsstChannelCreateDialog({ onFinished, community }: Props): JSX.Element {
     // Modal.createDialog renders this outside MatrixClientContext (BaseDialog only provides it to its children).
     const client = MatrixClientPeg.safeGet();
     const [name, setName] = useState("");
@@ -53,6 +58,7 @@ export function PsstChannelCreateDialog({ onFinished }: Props): JSX.Element {
         access,
         aliasLocalPart: access === "public_link" ? alias : "",
         creatorUserId: client.getSafeUserId(),
+        communityRoomId: community?.roomId,
     };
     const errors = validateChannelRequest(request);
     const server = channelServerName(request);
@@ -67,6 +73,13 @@ export function PsstChannelCreateDialog({ onFinished }: Props): JSX.Element {
         setBusy(true);
         setError(null);
         const result = await createChannel(client, request);
+        if (result.ok && community) {
+            try {
+                await addChildToCommunity(client, community, result.channelRoomId);
+            } catch (e) {
+                logger.warn("psst: adding the channel to the community failed", e);
+            }
+        }
         if (result.ok) {
             onFinished(true);
             dis.dispatch<ViewRoomPayload>({
@@ -126,8 +139,10 @@ export function PsstChannelCreateDialog({ onFinished }: Props): JSX.Element {
                         },
                         {
                             value: "invite_only",
-                            label: _t("psst_rooms|channel_access_invite"),
-                            description: _t("psst_rooms|channel_access_invite_footer"),
+                            label: community
+                                ? _t("psst_communities|group_access_members")
+                                : _t("psst_rooms|channel_access_invite"),
+                            description: community ? undefined : _t("psst_rooms|channel_access_invite_footer"),
                         },
                     ]}
                 />
