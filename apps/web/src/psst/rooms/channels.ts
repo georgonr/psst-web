@@ -88,6 +88,11 @@ export interface PsstChannelCreationRequest {
     access: PsstChannelAccess;
     aliasLocalPart: string;
     creatorUserId: string;
+    /**
+     * PSST (R-2701): the community (space) the channel is created in. A channel that is not "anyone with the link"
+     * is then `restricted` to the members of that space instead of `invite` (the announcements channel too).
+     */
+    communityRoomId?: string;
 }
 
 export type PsstChannelValidationError = "missing_name" | "invalid_alias";
@@ -158,7 +163,15 @@ export function channelRoomCreateOptions(request: PsstChannelCreationRequest): I
         initial_state: [
             ENCRYPTION_STATE,
             SHARED_HISTORY_STATE,
-            { type: "m.room.join_rules", state_key: "", content: { join_rule: isPublic ? "public" : "invite" } },
+            {
+                type: "m.room.join_rules",
+                state_key: "",
+                content: isPublic
+                    ? { join_rule: "public" }
+                    : request.communityRoomId
+                      ? restrictedJoinRuleContent(request.communityRoomId)
+                      : { join_rule: "invite" },
+            },
         ],
         power_level_content_override: {
             users_default: 0,
@@ -198,7 +211,7 @@ export function discussionRoomCreateOptions(
             {
                 type: "m.room.join_rules",
                 state_key: "",
-                content: { join_rule: "restricted", allow: [{ type: "m.room_membership", room_id: channelRoomId }] },
+                content: restrictedJoinRuleContent(channelRoomId),
             },
         ],
         power_level_content_override: {
@@ -220,6 +233,13 @@ const psstLinks = new PsstPermalinkConstructor();
 export function channelInviteLink(roomId: string, canonicalAlias: string | undefined, serverName: string): string {
     if (canonicalAlias) return psstLinks.forRoom(canonicalAlias);
     return psstLinks.forRoom(roomId, [serverName]);
+}
+
+/**
+ * PSST (R-2701): `m.room.join_rules` content that lets members of `roomId` (a community space or a channel) join.
+ */
+export function restrictedJoinRuleContent(roomId: string): JsonObject {
+    return { join_rule: "restricted", allow: [{ type: "m.room_membership", room_id: roomId }] };
 }
 
 // ----- Discussion room events -----

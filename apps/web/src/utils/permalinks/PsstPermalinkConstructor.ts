@@ -14,6 +14,7 @@ import PermalinkConstructor, { PermalinkParts } from "./PermalinkConstructor";
  *   room (alias)  https://psst.pro/r/%23general:psst.pro
  *   room (id)     https://psst.pro/r/!AbCd:psst.pro?via=psst.pro
  *   event         https://psst.pro/r/!AbCd:psst.pro/$evtId?via=psst.pro
+ *   community     https://psst.pro/c/!Space:psst.pro?via=psst.pro      (PSST (R-2701): a space; `via` always)
  *
  * Each identifier is one path segment, encoded like `encodeURIComponent` except that `@ ! $ :` stay literal
  * (so `#` becomes `%23`). `via` is only added for room-ID links.
@@ -36,10 +37,12 @@ export const PSST_PERMALINK_HOSTS = [PSST_PERMALINK_HOST, `www.${PSST_PERMALINK_
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * Matches `[http(s)://][www.]psst.pro/(u|r)/<rest>`; group 1 is the kind, group 2 everything after it.
+ * Matches `[http(s)://][www.]psst.pro/(u|r|c)/<rest>`; group 1 is the kind, group 2 everything after it.
+ * PSST (R-2701): `c` is a community (space) link; it parses like a room link and the room view shows the community
+ * preview once the room summary says it is a space (the same as for a `/r/` link to a space).
  */
 const PSST_PERMALINK_REGEX = new RegExp(
-    `^(?:https?://)?(?:www\\.)?${escapeRegExp(PSST_PERMALINK_HOST)}/([ur])/(.*)$`,
+    `^(?:https?://)?(?:www\\.)?${escapeRegExp(PSST_PERMALINK_HOST)}/([urc])/(.*)$`,
     "is",
 );
 
@@ -69,7 +72,7 @@ export function isPsstPermalinkPrefix(prefix: string | undefined | null): prefix
 }
 
 /**
- * Whether the string looks like a psst user/room link (`psst.pro/u/…` or `psst.pro/r/…`).
+ * Whether the string looks like a psst user/room/community link (`psst.pro/u/…`, `psst.pro/r/…`, `psst.pro/c/…`).
  */
 export function isPsstPermalink(url: string): boolean {
     return !!url && PSST_PERMALINK_REGEX.test(url);
@@ -109,6 +112,11 @@ export default class PsstPermalinkConstructor extends PermalinkConstructor {
 
     public forRoom(roomIdOrAlias: string, serverCandidates: string[] = []): string {
         return `${this.baseUrl}/r/${encodePsstSegment(roomIdOrAlias)}${this.viaFor(roomIdOrAlias, serverCandidates)}`;
+    }
+
+    /** PSST (R-2701): the community (space) link; `via` is added for IDs and aliases alike, as the spec shows it. */
+    public forCommunity(spaceIdOrAlias: string, serverCandidates: string[] = []): string {
+        return `${this.baseUrl}/c/${encodePsstSegment(spaceIdOrAlias)}${this.encodeServerCandidates(serverCandidates)}`;
     }
 
     public forUser(userId: string): string {
@@ -172,6 +180,10 @@ export default class PsstPermalinkConstructor extends PermalinkConstructor {
 
         if (entity[0] !== "#" && entity[0] !== "!") throw new Error("Not a psst room link");
         const via = parseVia(query);
+        if (kind === "c") {
+            if (segments.length > 1) throw new Error("Not a psst community link");
+            return PermalinkParts.forRoom(entity, via);
+        }
         if (segments.length === 1) {
             return PermalinkParts.forRoom(entity, via);
         }

@@ -154,4 +154,19 @@ describe("PsstPermalinkConstructor (D111)", () => {
         expect(isPsstPermalinkPrefix(undefined)).toBe(false);
         expect(isPsstPermalinkPrefix("not a url")).toBe(false);
     });
+    // PSST (R-2701): community links
+    it("builds and parses /c/ community links", () => {
+        const c = new PsstPermalinkConstructor();
+        expect(c.forCommunity("!Space:psst.pro", ["psst.pro"])).toBe("https://psst.pro/c/!Space:psst.pro?via=psst.pro");
+        expect(c.forCommunity("#klub:psst.pro", ["psst.pro"])).toBe("https://psst.pro/c/%23klub:psst.pro?via=psst.pro");
+        expect(c.parsePermalink("https://psst.pro/c/!Space:psst.pro?via=psst.pro")).toEqual(
+            PermalinkParts.forRoom("!Space:psst.pro", ["psst.pro"]),
+        );
+        expect(c.parsePermalink("https://www.psst.pro/c/%23klub:psst.pro").roomIdOrAlias).toBe("#klub:psst.pro");
+        expect(c.parsePermalink("https://psst.pro/c/#klub:psst.pro").roomIdOrAlias).toBe("#klub:psst.pro");
+        expect(c.parsePermalink("psst.pro/c/!S:psst.pro").roomIdOrAlias).toBe("!S:psst.pro");
+        expect(() => c.parsePermalink("https://psst.pro/c/!S:psst.pro/$e")).toThrow();
+        expect(() => c.parsePermalink("https://psst.pro/c/@a:psst.pro")).toThrow();
+        expect(isPsstPermalink("https://psst.pro/c/!S:psst.pro")).toBe(true);
+    });
 });
