@@ -6,9 +6,10 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX, useCallback, useEffect, useState } from "react";
-import { EventType, type Room } from "matrix-js-sdk/src/matrix";
+import { type Room } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
+import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
 
 import { _t } from "../../languageHandler";
 import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
@@ -23,6 +24,10 @@ import { RightPanelPhases } from "../../stores/right-panel/RightPanelStorePhases
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { useEventEmitterState } from "../../hooks/useEventEmitter";
 import { isNoForwardRoom } from "../organize/noForward";
+import { useNotificationState } from "../../hooks/useRoomNotificationState";
+import { RoomNotifState } from "../../RoomNotifs";
+import { channelInviteLink } from "./channels";
+import { viaServerOf } from "../communities/communities";
 import { channelStateOfRoom, discussionStateOfRoom, ensureDiscussionJoined } from "./channelEvents";
 import { useRoomChangeCounter, showThreadOf } from "./roomHooks";
 import {
@@ -35,6 +40,7 @@ import {
 } from "./topicEvents";
 import { canRenameTopic, canToggleTopicClosed, isTopicClosed, type PsstTopic } from "./topics";
 import { PsstTopicEditorDialog } from "./PsstTopicEditorDialog";
+import { PsstWelcomeCard } from "./PsstWelcome";
 
 const autoJoinTried = new Set<string>();
 
@@ -47,11 +53,16 @@ function showError(e: unknown, description: string): void {
     Modal.createDialog(ErrorDialog, { title: _t("common|error"), description });
 }
 
-/** Channel: "Channel · Members: N · only admins post" + open discussion; joins the discussion room on first open. */
+/**
+ * Channel: "Channel · N subscribers" (PSST (R-2701, B2): joined members, Slovak plural forms) + mute toggle + channel
+ * link + open discussion; joins the discussion room on first open.
+ */
 function ChannelBanner({ room }: { room: Room }): JSX.Element | null {
     const client = useMatrixClientContext();
     const channel = channelStateOfRoom(room);
     const discussionId = channel?.discussionRoomId;
+    const [notifState, setNotifState] = useNotificationState(room);
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         if (!channel || !discussionId || autoJoinTried.has(discussionId)) return;
@@ -62,17 +73,35 @@ function ChannelBanner({ room }: { room: Room }): JSX.Element | null {
     }, [client, room, channel, discussionId]);
 
     if (!channel) return null;
-    const me = client.getSafeUserId();
-    const canPost = room.currentState.maySendEvent(EventType.RoomMessage, me);
-    const members = room.getJoinedMemberCount();
+    const subscribers = room.getJoinedMemberCount();
+    const muted = notifState === RoomNotifState.Mute;
+    const onCopyLink = async (): Promise<void> => {
+        const link = channelInviteLink(
+            room.roomId,
+            room.getCanonicalAlias() ?? undefined,
+            viaServerOf(client.getSafeUserId()),
+        );
+        if (await copyPlainTextToClipboard(link)) {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2000);
+        }
+    };
     return (
         <div className="mx_PsstRoomBanner" data-testid="psst-channel-banner">
             <span className="mx_PsstRoomBanner_title">📣 {_t("psst_rooms|channel_banner_title")}</span>
-            <span className="mx_PsstRoomBanner_text">
-                {canPost
-                    ? _t("psst_rooms|channel_banner_admin", { count: members })
-                    : _t("psst_rooms|channel_banner_member", { count: members })}
+            <span className="mx_PsstRoomBanner_text" data-testid="psst-channel-subscribers">
+                {_t("psst_rooms|channel_subscribers", { count: subscribers })}
             </span>
+            <AccessibleButton
+                kind="link_inline"
+                onClick={() => setNotifState(muted ? RoomNotifState.AllMessages : RoomNotifState.Mute)}
+                aria-pressed={muted}
+            >
+                {muted ? "🔕 " + _t("psst_rooms|channel_unmute") : "🔔 " + _t("psst_rooms|channel_mute")}
+            </AccessibleButton>
+            <AccessibleButton kind="link_inline" onClick={() => void onCopyLink()}>
+                {copied ? _t("psst_rooms|channel_link_copied") : "🔗 " + _t("psst_rooms|channel_link")}
+            </AccessibleButton>
             {discussionId && (
                 <AccessibleButton kind="link_inline" onClick={() => viewRoom(discussionId)}>
                     {_t("psst_rooms|channel_info_discussion")}
@@ -222,6 +251,8 @@ export function PsstRoomTopBars({ room }: { room: Room }): JSX.Element {
             <ChannelBanner room={room} />
             <DiscussionBanner room={room} />
             <PsstTopicTabs room={room} />
+            {/* PSST (R-2701, B1): the welcome card of a new member */}
+            <PsstWelcomeCard room={room} />
             {isNoForwardRoom(room) && <div className="mx_PsstNoForwardMarker" hidden />}
         </>
     );

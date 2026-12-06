@@ -64,6 +64,7 @@ import { CommandPartCreator } from "../../../editor/parts";
 import SettingsStore from "../../../settings/SettingsStore";
 import { parseEvent } from "../../../editor/deserialize";
 import EditorModel from "../../../editor/model";
+import { forwardContentWithSource } from "../../../psst/rooms/channelEvents";
 
 const AVATAR_SIZE = 30;
 
@@ -247,7 +248,8 @@ const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; 
     const userId = cli.getSafeUserId();
     attachMentions(userId, content, model, undefined);
 
-    return { type, content };
+    // PSST (R-2701, B3): a channel post keeps its source (encrypted with the message) and, for text, a readable footer
+    return { type, content: forwardContentWithSource(cli, event, content) };
 };
 
 const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCreator, onFinished }) => {

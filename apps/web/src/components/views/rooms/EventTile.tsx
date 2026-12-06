@@ -74,6 +74,7 @@ import { EventTileSenderAdapter } from "./EventTile/EventTileSenderAdapter";
 import { ThreadListActionBarAdapter } from "./EventTile/ThreadListActionBarAdapter";
 import { EventTileFooter } from "./EventTile/EventTileFooter";
 import { PsstChannelPostFooter } from "../../../psst/rooms/PsstChannelPostFooter";
+import { hasForwardSource, PsstForwardedFrom } from "../../../psst/rooms/PsstForwardedFrom";
 import { isPsstChannelPost } from "../../../psst/rooms/channelEvents";
 import { EventTilePreviewBody } from "./EventTile/EventTilePreviewBody";
 import { EventTileThreadInfo, EventTileThreadPanelSummary } from "./EventTile/EventTileThreadInfo";
@@ -1191,7 +1192,16 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
                     body,
                     timestamp: timestampSlot,
                     padlock,
-                    replyChain,
+                    // PSST (R-2701, B3): "Forwarded from <channel>" above a forwarded channel post
+                    replyChain:
+                        !isPreview && hasForwardSource(this.props.mxEvent) ? (
+                            <>
+                                <PsstForwardedFrom mxEvent={this.props.mxEvent} />
+                                {replyChain}
+                            </>
+                        ) : (
+                            replyChain
+                        ),
                     actionBar,
                     footer,
                     threadInfo: psstChannelFooter ? (

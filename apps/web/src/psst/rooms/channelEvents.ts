@@ -37,6 +37,8 @@ import {
     sortedReactions,
     validateChannelRequest,
 } from "./channels";
+import { withForwardSource } from "./forwardedFrom";
+import { isNoForwardRoom } from "../organize/noForward";
 
 export function channelStateOfRoom(room: Room | null | undefined): PsstChannelState | null {
     return parseChannelState(room?.currentState.getStateEvents(PSST_CHANNEL_EVENT_TYPE, "")?.getContent());
@@ -142,6 +144,11 @@ export function postSummary(
     const anchor = canonicalAnchors(anchorsInDiscussion(discussion), channelRoomId).get(postEventId);
     if (!anchor) return { commentCount: 0, reactions: [] };
     const thread = discussion.getThread(anchor.eventId);
+    // PSST (R-2701, B4): the count is the thread summary of the anchor — the live thread when the js-sdk has it, else
+    // the server's aggregation (`unsigned.m.relations.m.thread.count`) on the anchor event.
+    const anchorEvent = thread?.rootEvent ?? discussion.findEventById(anchor.eventId);
+    const serverCount = anchorEvent?.getServerAggregatedRelation<{ count?: number }>(RelationType.Thread)?.count;
+    const commentCount = thread ? thread.length : typeof serverCount === "number" ? serverCount : 0;
     const me = discussion.client.getUserId();
     const relations = discussion
         .getUnfilteredTimelineSet()
@@ -150,7 +157,7 @@ export function postSummary(
         const live = [...events].filter((e) => !e.isRedacted());
         return { key, count: live.length, includesMe: live.some((e) => e.getSender() === me) };
     });
-    return { anchorEventId: anchor.eventId, commentCount: thread?.length ?? 0, reactions: sortedReactions(reactions) };
+    return { anchorEventId: anchor.eventId, commentCount, reactions: sortedReactions(reactions) };
 }
 
 /** Joins the discussion room if the user isn't a member yet; returns the room when the user is a member. */
@@ -215,4 +222,22 @@ export function isPsstChannelPost(ev: MatrixEvent): boolean {
     const client = MatrixClientPeg.get();
     if (!roomId || !client) return false;
     return !!channelStateOfRoom(client.getRoom(roomId))?.discussionRoomId;
+}
+
+/**
+ * PSST (R-2701, B3): the content to forward for an event — for a post of a channel (without no-forwarding) the
+ * original content plus `eu.macet.psst.forwarded_from` (and the readable footer for text); otherwise unchanged.
+ */
+export function forwardContentWithSource(
+    client: MatrixClient,
+    event: MatrixEvent,
+    content: Record<string, unknown>,
+): Record<string, unknown> {
+    const room = client.getRoom(event.getRoomId());
+    const channel = channelStateOfRoom(room);
+    const eventId = event.getId();
+    if (!room || !channel || !eventId || eventId.startsWith("~") || isNoForwardRoom(room)) return content;
+    if (event.getType() !== EventType.RoomMessage) return content;
+    const via = channel.via.length > 0 ? channel.via : [client.getDomain() ?? "psst.pro"];
+    return withForwardSource(content, { eventId, roomId: room.roomId, via }, room.name);
 }
