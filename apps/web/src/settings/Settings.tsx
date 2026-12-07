@@ -1376,7 +1376,9 @@ export const SETTINGS: Settings = {
     },
     "Spaces.showPeopleInSpace": {
         supportedLevels: [SettingLevel.ROOM_ACCOUNT],
-        default: true,
+        // PSST (R-2701-UX, B2): inside a community the list shows its groups and channels, not every DM with its
+        // members (still switchable in the community's preferences)
+        default: false,
     },
     "developerMode": {
         displayName: _td("devtools|developer_mode"),

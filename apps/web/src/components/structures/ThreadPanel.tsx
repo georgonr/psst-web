@@ -31,6 +31,7 @@ import { clearRoomNotification } from "../../utils/notifications";
 import EmptyState from "../views/right_panel/EmptyState";
 import { ScopedRoomContextProvider, useScopedRoomContext } from "../../contexts/ScopedRoomContext.tsx";
 import { EventPresentationContextProvider } from "../../utils/EventPresentationContextProvider";
+import { PsstHelpMoreLink } from "../../psst/help/PsstHelp";
 
 interface IProps {
     roomId: string;
@@ -218,13 +219,14 @@ const ThreadPanel: React.FC<IProps> = ({ roomId, onClose, permalinkCreator }) =>
                             timelineSet={timelineSet}
                             showUrlPreview={false} // No URL previews at the threads list level
                             empty={
+                                // PSST (R-2701-UX, B5): what threads are and how to start one, with the help link
                                 <EmptyState
                                     Icon={ThreadsIcon}
-                                    title={_t("threads|empty_title")}
-                                    description={_t("threads|empty_description", {
-                                        replyInThread: _t("action|reply_in_thread"),
-                                    })}
-                                />
+                                    title={_t("psst_threads|label")}
+                                    description={_t("psst_threads|empty")}
+                                >
+                                    <PsstHelpMoreLink topic="threads" />
+                                </EmptyState>
                             }
                             alwaysShowTimestamps={true}
                             layout={Layout.Group}

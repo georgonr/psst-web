@@ -107,8 +107,10 @@ export function PsstWelcomeSettings({ room, description }: { room: Room; descrip
             description={description ?? _t("psst_rooms|welcome_footer")}
             data-testid="psst-welcome-settings"
         >
+            {/* PSST (R-2701-UX, B4): full width, at least 4 visible lines */}
             <Field
                 element="textarea"
+                className="mx_PsstWelcomeSettings_field"
                 label={_t("psst_rooms|welcome_placeholder")}
                 value={text}
                 rows={4}

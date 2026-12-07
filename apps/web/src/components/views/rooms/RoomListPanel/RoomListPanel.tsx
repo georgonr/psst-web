@@ -24,6 +24,8 @@ import { PsstRoomListTop } from "../../../../psst/organize/PsstRoomListTop";
 import { PsstCommunityList } from "../../../../psst/communities/PsstCommunityList";
 import { PSST_ORGANIZE_UPDATE, PsstOrganizeStore } from "../../../../psst/organize/PsstOrganizeStore";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { isMetaSpace } from "../../../../stores/spaces";
+import { PsstBackHome } from "../../../../psst/communities/PsstBackHome";
 
 type RoomListPanelProps = {
     /**
@@ -71,6 +73,7 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
         PSST_ORGANIZE_UPDATE,
         () => PsstOrganizeStore.instance.communitiesSelected,
     );
+    const inCommunity = !!activeSpace && !isMetaSpace(activeSpace) && activeSpace.startsWith("!");
     const vm = useCreateAutoDisposedViewModel(
         () => new RoomListHeaderViewModel({ matrixClient, spaceStore: sdkContext.spaceStore }),
     );
@@ -88,10 +91,13 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
         >
             {displayRoomSearch && <RoomListSearch activeSpace={activeSpace} />}
             <RoomListHeaderView vm={vm} />
+            {/* PSST (R-2701-UX, B2): inside a community — its name is the header; a clear way back to Home */}
+            {inCommunity && <PsstBackHome />}
             {/* PSST (R-2612): Saved, folder tabs, edit folders, new channel */}
-            <PsstRoomListTop />
-            {/* PSST (R-2701): the "Komunity / Communities" tab lists the joined communities instead of the chats */}
-            {psstCommunitiesTab ? <PsstCommunityList /> : <RoomListView />}
+            <PsstRoomListTop inCommunity={inCommunity} />
+            {/* PSST (R-2701): the "Komunity / Communities" tab lists the joined communities instead of the chats;
+                PSST (R-2701-UX, B2): inside a community the list always shows its groups and channels */}
+            {psstCommunitiesTab && !inCommunity ? <PsstCommunityList /> : <RoomListView />}
         </Flex>
     );
 };

@@ -25,6 +25,7 @@ import { getSenderName } from "../../../../stores/message-preview/previews/utils
 import PosthogTrackers from "../../../../PosthogTrackers";
 import { getKeyBindingsManager } from "../../../../KeyBindingsManager";
 import { KeyBindingAction } from "../../../../accessibility/KeyboardShortcuts";
+import { PsstHelpMoreLink } from "../../../../psst/help/PsstHelp";
 
 interface ThreadsActivityCentreProps {
     /**
@@ -142,6 +143,9 @@ export function ThreadsActivityCentre({ displayButtonLabel }: ThreadsActivityCen
                     {activeThreads.length === 0 && (
                         <Text as="div" size="sm" weight="regular" className="mx_ThreadsActivityCentre_emptyCaption">
                             {activeEmptyCaption}
+                            {/* PSST (R-2701-UX, B5): what threads are, how to start one, and the help link */}
+                            <p className="mx_PsstThreadsHint">{_t("psst_threads|empty")}</p>
+                            <PsstHelpMoreLink topic="threads" />
                         </Text>
                     )}
                 </div>

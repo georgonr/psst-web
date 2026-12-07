@@ -14,9 +14,11 @@ interface Props {
     Icon: ComponentType<React.SVGAttributes<SVGElement>>;
     title: string;
     description: string;
+    /** PSST (R-2701-UX, B5): extra content under the description (the „Viac v pomocníkovi“ link). */
+    children?: React.ReactNode;
 }
 
-const EmptyState: React.FC<Props> = ({ Icon, title, description }) => {
+const EmptyState: React.FC<Props> = ({ Icon, title, description, children }) => {
     return (
         <Flex className="mx_EmptyState" direction="column" gap="var(--cpd-space-4x)" align="center" justify="center">
             <Icon width="32px" height="32px" />
@@ -26,6 +28,7 @@ const EmptyState: React.FC<Props> = ({ Icon, title, description }) => {
             <Text size="md" weight="regular">
                 {description}
             </Text>
+            {children}
         </Flex>
     );
 };
