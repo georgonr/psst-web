@@ -27,6 +27,7 @@ import {
     type PttParentState,
 } from "./pttCodec";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { viaServerOf } from "../communities/communities";
 import { isPsstPttRoom } from "./pttRoomType";
 
 export { isPsstPttRoom, isPsstPttRoomId } from "./pttRoomType";
@@ -80,6 +81,39 @@ export function pttRoomIdToReuse(client: MatrixClient, room: Room): string | nul
     return null;
 }
 
+/**
+ * PSST (R-2701, F): whether the user created the room (room v12: the sender of `m.room.create`, or one of its
+ * `additional_creators`). The creator is the only member who may invite (power level 50), so the creator stays in the PTT
+ * room: a restricted join needs a joined member who may invite, and a PTT room without its creator cannot be joined.
+ */
+export function isRoomCreator(room: Room | null | undefined, userId: string | null | undefined): boolean {
+    if (!room || !userId) return false;
+    const create = room.currentState?.getStateEvents("m.room.create", "");
+    if (!create) return false;
+    if (create.getSender() === userId) return true;
+    const additional = create.getContent()["additional_creators"];
+    return Array.isArray(additional) && additional.includes(userId);
+}
+
+/**
+ * PSST (R-2701, F): whether a PTT room to reuse can still be joined. A PTT room left by everyone (also its creator, as the
+ * first 27.01 web builds did) can never be joined again: then a new one is created. A probe join is left again unless the
+ * user was in the room before or created it.
+ */
+async function canReusePttRoom(client: MatrixClient, pttRoomId: string): Promise<boolean> {
+    if (client.getRoom(pttRoomId)?.getMyMembership() === KnownMembership.Join) return true;
+    try {
+        await client.joinRoom(pttRoomId, { viaServers: [viaServerOf(client.getSafeUserId())] });
+    } catch (e) {
+        logger.warn("psst ptt: the PTT room to reuse cannot be joined, creating a new one", e);
+        return false;
+    }
+    if (!isRoomCreator(client.getRoom(pttRoomId), client.getUserId())) {
+        await client.leave(pttRoomId).catch((e) => logger.warn("psst ptt: leaving the probed PTT room failed", e));
+    }
+    return true;
+}
+
 /** Turns the walkie-talkie on (creating the PTT room, or reusing it) or off (the PTT room stays). */
 export async function setPttEnabled(client: MatrixClient, room: Room, enabled: boolean): Promise<void> {
     if (!enabled) {
@@ -87,6 +121,7 @@ export async function setPttEnabled(client: MatrixClient, room: Room, enabled: b
         return;
     }
     let pttRoomId = pttRoomIdToReuse(client, room);
+    if (pttRoomId && !(await canReusePttRoom(client, pttRoomId))) pttRoomId = null;
     if (!pttRoomId) {
         const created = await client.createRoom(pttCreateRoomOptions(room.roomId));
         pttRoomId = created.room_id;

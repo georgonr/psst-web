@@ -18,6 +18,7 @@ import {
     canChangePtt,
     isPsstPttRoom,
     isPsstPttRoomId,
+    isRoomCreator,
     pttRoomIdToReuse,
     sendPttWake,
     setPttEnabled,
@@ -139,6 +140,73 @@ describe("walkie-talkie rooms", () => {
             }),
         ]);
         expect(pttRoomIdToReuse(client, parent)).toBe(PTT);
+    });
+
+    // PSST (R-2701): QA regression — a PTT room left by everyone cannot be joined again
+    it("turning on again with a PTT room that cannot be joined any more creates a new one", async () => {
+        parent.currentState.setStateEvents([
+            pttState({ enabled: false, version: 1 }, { enabled: true, room_id: "!dead:psst.pro", version: 1 }),
+        ]);
+        vi.mocked(client.joinRoom).mockRejectedValue(new Error("no servers that are in the room"));
+        vi.mocked(client.createRoom).mockResolvedValue({ room_id: "!new:psst.pro" });
+        await setPttEnabled(client, parent, true);
+        expect(client.joinRoom).toHaveBeenCalledWith("!dead:psst.pro", { viaServers: ["matrix.org"] });
+        expect(client.createRoom).toHaveBeenCalledTimes(1);
+        expect(client.sendStateEvent).toHaveBeenLastCalledWith(
+            PARENT,
+            "eu.macet.psst.ptt",
+            { enabled: true, room_id: "!new:psst.pro", version: 1 },
+            "",
+        );
+    });
+
+    it("a reusable PTT room created by someone else: probed with a join, then left again", async () => {
+        const other = new Room("!other:psst.pro", client, ME);
+        other.currentState.setStateEvents([
+            new MatrixEvent({
+                type: "m.room.create",
+                state_key: "",
+                sender: "@admin:psst.pro",
+                room_id: "!other:psst.pro",
+                content: { type: "eu.macet.psst.ptt", room_version: "12" },
+                event_id: "$createother",
+            }),
+        ]);
+        vi.mocked(client.getRoom).mockImplementation((id) =>
+            id === PARENT ? parent : id === "!other:psst.pro" ? other : null,
+        );
+        parent.currentState.setStateEvents([
+            pttState({ enabled: false, version: 1 }, { enabled: true, room_id: "!other:psst.pro", version: 1 }),
+        ]);
+        vi.mocked(client.joinRoom).mockResolvedValue(other);
+        vi.mocked(client.leave).mockResolvedValue({});
+        await setPttEnabled(client, parent, true);
+        expect(client.createRoom).not.toHaveBeenCalled();
+        expect(client.leave).toHaveBeenCalledWith("!other:psst.pro");
+        expect(client.sendStateEvent).toHaveBeenLastCalledWith(
+            PARENT,
+            "eu.macet.psst.ptt",
+            { enabled: true, room_id: "!other:psst.pro", version: 1 },
+            "",
+        );
+    });
+
+    it("recognises the creator of a room (room v12, also additional_creators)", () => {
+        expect(isRoomCreator(ptt, ME)).toBe(true);
+        expect(isRoomCreator(ptt, "@boris:psst.pro")).toBe(false);
+        ptt.currentState.setStateEvents([
+            new MatrixEvent({
+                type: "m.room.create",
+                state_key: "",
+                sender: "@admin:psst.pro",
+                room_id: PTT,
+                content: { type: "eu.macet.psst.ptt", room_version: "12", additional_creators: ["@boris:psst.pro"] },
+                event_id: "$create2",
+            }),
+        ]);
+        expect(isRoomCreator(ptt, "@boris:psst.pro")).toBe(true);
+        expect(isRoomCreator(ptt, ME)).toBe(false);
+        expect(isRoomCreator(null, ME)).toBe(false);
     });
 
     it("only admins may change it", () => {
