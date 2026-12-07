@@ -403,7 +403,9 @@
     },
     "user_menu": {
         "link_new_device": "Link new device",
+        "open_documentation": "Documentation",
         "open_feedback": "Feedback",
+        "open_help": "Help",
         "open_home": "Home",
         "open_security": "Security & Privacy",
         "open_settings": "All settings"

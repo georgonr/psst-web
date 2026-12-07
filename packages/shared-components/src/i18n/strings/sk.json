@@ -393,7 +393,9 @@
     },
     "user_menu": {
         "link_new_device": "Prepojiť nové zariadenie",
+        "open_documentation": "Dokumentácia",
         "open_feedback": "Spätná väzba",
+        "open_help": "Pomocník",
         "open_home": "Domov",
         "open_security": "Bezpečnosť a súkromie",
         "open_settings": "Všetky nastavenia"

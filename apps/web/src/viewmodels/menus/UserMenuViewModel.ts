@@ -22,6 +22,7 @@ import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import { clearAllUserStatus } from "../../utils/userStatus";
 import { type SetStatusViewModel, UserMenuSetStatusViewModel } from "../status/SetStatusViewModel";
 import SettingsStore from "../../settings/SettingsStore";
+import { openPsstDocs, showPsstHelp } from "../../psst/help/PsstHelp";
 
 // Matches maximum size of an avatar in the UserMenu
 const AVATAR_PX = 88;
@@ -69,6 +70,9 @@ export class UserMenuViewModel
                 openSecurity: isAuthenticated,
                 openFeedback: shouldShowFeedback(),
                 openSettings: true,
+                // PSST (R-2701-UX, C/H)
+                openHelp: true,
+                openDocumentation: true,
             },
         };
     }
@@ -140,6 +144,18 @@ export class UserMenuViewModel
             action: Action.ViewUserSettings,
             initialTabId: UserTab.Security,
         });
+    };
+
+    /** PSST (R-2701-UX, C/H): „Pomocník / Help“ — the topics, each opening its psst.pro page. */
+    public readonly openHelp = (): void => {
+        this.setOpen(false);
+        showPsstHelp();
+    };
+
+    /** PSST (R-2701-UX, C/H): „Dokumentácia / Documentation“ — the psst.pro docs index in the browser. */
+    public readonly openDocumentation = (): void => {
+        this.setOpen(false);
+        openPsstDocs();
     };
 
     public readonly openSettings = (): void => {

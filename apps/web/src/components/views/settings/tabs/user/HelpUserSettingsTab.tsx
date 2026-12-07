@@ -23,6 +23,7 @@ import ExternalLink from "../../../elements/ExternalLink";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
 import { BugReportDialogButton } from "../../../elements/BugReportDialogButton";
 import { PSST_COPYRIGHT } from "../../../../../utils/psstCopyright";
+import { PsstHelpTopics, psstDocsUrl } from "../../../../../psst/help/PsstHelp";
 
 interface IState {
     appVersion: string | null;
@@ -235,7 +236,8 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
                 brand,
             },
             {
-                a: (sub) => <ExternalLink href={SdkConfig.get("help_url")}>{sub}</ExternalLink>,
+                // PSST (R-2701-UX, C/H): the FAQ of psst.pro/docs instead of the generic help_url
+                a: (sub) => <ExternalLink href={psstDocsUrl("faq")}>{sub}</ExternalLink>,
             },
         );
 
@@ -280,6 +282,10 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
             <SettingsTab>
                 <SettingsSection>
                     {bugReportingSection}
+                    {/* PSST (R-2701-UX, C/H): „Pomocník / Help“ — the topics on psst.pro and the documentation */}
+                    <SettingsSubsection heading={_t("psst_help|title")} description={_t("psst_help|intro")}>
+                        <PsstHelpTopics />
+                    </SettingsSubsection>
                     <SettingsSubsection heading={_t("common|faq")} description={faqText} />
                     <SettingsSubsection heading={_t("setting|help_about|versions")}>
                         <SettingsSubsectionText>

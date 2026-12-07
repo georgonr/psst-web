@@ -10,6 +10,8 @@ import { Avatar, Button, Link, Menu, MenuItem, Separator, Text } from "@vector-i
 import {
     ChatProblemIcon,
     DevicesIcon,
+    DocumentIcon,
+    HelpIcon,
     HomeIcon,
     LockIcon,
     SettingsIcon,
@@ -72,6 +74,9 @@ export interface UserMenuViewSnapshot {
         openSecurity: boolean;
         openFeedback: boolean;
         openSettings: boolean;
+        /** PSST (R-2701-UX, C/H): „Pomocník / Help“ and „Dokumentácia / Documentation“. */
+        openHelp: boolean;
+        openDocumentation: boolean;
     }>;
 }
 
@@ -112,6 +117,14 @@ export declare interface UserMenuViewActions {
      * Called when the user clicks the button to clear their status.
      */
     clearStatus: () => void;
+    /**
+     * PSST (R-2701-UX, C/H): called to open the help topics.
+     */
+    openHelp?: () => void;
+    /**
+     * PSST (R-2701-UX, C/H): called to open the documentation index.
+     */
+    openDocumentation?: () => void;
 }
 
 export type UserMenuViewProps = {
@@ -240,6 +253,17 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                             Icon={SettingsIcon}
                             label={_t("user_menu|open_settings")}
                             onSelect={vm.openSettings}
+                        />
+                    )}
+                    {/* PSST (R-2701-UX, C/H): help on psst.pro */}
+                    {actions.openHelp && vm.openHelp && (
+                        <MenuItem Icon={HelpIcon} label={_t("user_menu|open_help")} onSelect={vm.openHelp} />
+                    )}
+                    {actions.openDocumentation && vm.openDocumentation && (
+                        <MenuItem
+                            Icon={DocumentIcon}
+                            label={_t("user_menu|open_documentation")}
+                            onSelect={vm.openDocumentation}
                         />
                     )}
                 </section>
