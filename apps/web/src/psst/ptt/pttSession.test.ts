@@ -8,11 +8,14 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { MatrixEvent, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { EventEmitter } from "events";
+import { MatrixEvent, Room, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { KnownMembership } from "matrix-js-sdk/src/types";
 import { type MatrixRTCSession } from "matrix-js-sdk/src/matrixrtc";
 
 import { stubClient } from "test-utils";
-import { PsstPttSession } from "./pttSession";
+import { hangUpCall, PsstPttSession } from "./pttSession";
+import { CallEvent, type ElementCall } from "../../models/Call";
 import { type PttTone } from "./pttTones";
 
 const ME = "@userId:matrix.org";
@@ -54,7 +57,11 @@ describe("walkie-talkie session (floor control)", () => {
             playTone: (t) => tones.push(t),
             wake: (_c, roomId) => wakes.push(roomId),
         });
-        session.connectForTest(client, PARENT, PTT, { memberships } as unknown as MatrixRTCSession);
+        session.connectForTest(client, PARENT, PTT, {
+            memberships,
+            on: vi.fn(),
+            off: vi.fn(),
+        } as unknown as MatrixRTCSession);
     });
 
     afterEach(() => {
@@ -151,5 +158,95 @@ describe("walkie-talkie session (floor control)", () => {
         expect(session.displayName(BORIS)).toBe("Member"); // the stub room's member
         vi.mocked(client.getRoom).mockReturnValue(null);
         expect(session.displayName(BORIS)).toBe(BORIS);
+    });
+
+    // PSST (R-2701): QA regressions — turned off while connected, the creator stays in the PTT room
+    const parentWithState = (content: object): Room => {
+        const parent = new Room(PARENT, client, ME);
+        parent.currentState.setStateEvents([
+            new MatrixEvent({
+                type: "eu.macet.psst.ptt",
+                state_key: "",
+                sender: BORIS,
+                room_id: PARENT,
+                content,
+                event_id: `$state${Math.random()}`,
+            }),
+        ]);
+        return parent;
+    };
+    const pttRoomCreatedBy = (creator: string): Room => {
+        const ptt = new Room(PTT, client, ME);
+        ptt.currentState.setStateEvents([
+            new MatrixEvent({
+                type: "m.room.create",
+                state_key: "",
+                sender: creator,
+                room_id: PTT,
+                content: { type: "eu.macet.psst.ptt", room_version: "12" },
+                event_id: "$create",
+            }),
+        ]);
+        ptt.updateMyMembership(KnownMembership.Join);
+        return ptt;
+    };
+
+    it("turned off by an admin while connected: releases, disconnects and leaves the PTT room", async () => {
+        const parent = parentWithState({ enabled: false, version: 1 });
+        const ptt = pttRoomCreatedBy(BORIS);
+        vi.mocked(client.getRoom).mockImplementation((id) => (id === PARENT ? parent : id === PTT ? ptt : null));
+        vi.mocked(client.leave).mockResolvedValue({});
+        session.press();
+        session.handleStateEventForTest(parent.currentState.getStateEvents("eu.macet.psst.ptt", "")!);
+        expect(session.view.phase).toBe("idle");
+        expect(session.view.transmitting).toBe(false);
+        expect(sent()[1][2]).toEqual({ action: "release", seq: 1, version: 1 });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(client.leave).toHaveBeenCalledWith(PTT);
+        session.press(); // the Space bar does nothing any more
+        expect(sent()).toHaveLength(2);
+    });
+
+    it("still on with the same PTT room: stays connected", () => {
+        const parent = parentWithState({ enabled: true, room_id: PTT, version: 1 });
+        vi.mocked(client.getRoom).mockImplementation((id) => (id === PARENT ? parent : null));
+        session.handleStateEventForTest(parent.currentState.getStateEvents("eu.macet.psst.ptt", "")!);
+        expect(session.view.phase).toBe("connected");
+    });
+
+    it("the creator of the PTT room disconnects without leaving it (others could not join any more)", async () => {
+        const ptt = pttRoomCreatedBy(ME);
+        vi.mocked(client.getRoom).mockImplementation((id) => (id === PTT ? ptt : null));
+        await session.leave();
+        expect(session.view.phase).toBe("idle");
+        expect(client.leave).not.toHaveBeenCalled();
+    });
+
+    it("a member who did not create it leaves the PTT room on disconnect", async () => {
+        const ptt = pttRoomCreatedBy(BORIS);
+        vi.mocked(client.getRoom).mockImplementation((id) => (id === PTT ? ptt : null));
+        vi.mocked(client.leave).mockResolvedValue({});
+        await session.leave();
+        expect(client.leave).toHaveBeenCalledWith(PTT);
+    });
+
+    it("hanging up does not wait for a reply Element Call never sends: done when it closes", async () => {
+        const call = Object.assign(new EventEmitter(), {
+            disconnect: vi.fn(() => new Promise<void>(() => {})),
+        }) as unknown as ElementCall;
+        let done = false;
+        void hangUpCall(call).then(() => (done = true));
+        await vi.advanceTimersByTimeAsync(100);
+        expect(done).toBe(false);
+        call.emit(CallEvent.Close);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(done).toBe(true);
+
+        done = false;
+        void hangUpCall(call, 5_000).then(() => (done = true));
+        await vi.advanceTimersByTimeAsync(4_999);
+        expect(done).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(done).toBe(true);
     });
 });

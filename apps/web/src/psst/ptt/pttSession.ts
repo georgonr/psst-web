@@ -14,7 +14,8 @@ Please see LICENSE files in the repository root for full details.
  *   not shown: `PsstPttHost` keeps the widget in a 1 px hidden tile.
  * - Floor: `eu.macet.psst.ptt_floor` take / release events (encrypted like every event of the room), with local tones,
  *   the 60 s limit and the conflict rule of `PttFloorModel`; after a take the iOS wake request.
- * - Leave: hang up and leave the PTT room.
+ * - Leave: hang up and leave the PTT room — except for its creator, who keeps it joinable (see `isRoomCreator`). Also when an
+ *   admin turns the walkie-talkie off (or points it to another PTT room) while connected.
  */
 
 import {
@@ -24,6 +25,7 @@ import {
     MatrixEventEvent,
     type Room,
     RoomEvent,
+    RoomStateEvent,
     TypedEventEmitter,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
@@ -37,9 +39,15 @@ import ActiveWidgetStore from "../../stores/ActiveWidgetStore";
 import { ElementWidgetActions } from "../../stores/widgets/ElementWidgetActions";
 import { PsstNicknameStore } from "../contacts/nicknameStore";
 import { viaServerOf } from "../communities/communities";
-import { parsePttFloor, pttFloorContent, PSST_PTT_FLOOR_TYPE, PSST_PTT_MAX_TRANSMISSION_MS } from "./pttCodec";
+import {
+    parsePttFloor,
+    pttFloorContent,
+    PSST_PTT_FLOOR_TYPE,
+    PSST_PTT_MAX_TRANSMISSION_MS,
+    PSST_PTT_STATE_TYPE,
+} from "./pttCodec";
 import { PttFloorModel, pressOutcome, PTT_TAKE_SLACK_MS, type PttTake } from "./pttFloor";
-import { activePttRoomIdOf, sendPttWake, silencePttRoom } from "./pttRooms";
+import { activePttRoomIdOf, isRoomCreator, sendPttWake, silencePttRoom } from "./pttRooms";
 import { playPttTone, primePttTones, type PttTone } from "./pttTones";
 
 export type PttPhase = "idle" | "joining" | "connected" | "error";
@@ -71,6 +79,11 @@ const IDLE: PttView = {
 };
 
 const CONNECT_TIMEOUT_MS = 30_000;
+/**
+ * PSST (R-2701, F): how long leaving waits for Element Call to hang up. Element Call leaves the session and then asks to be
+ * closed (`io.element.close`) without answering our hang-up request, so `ElementCall.disconnect()` alone waits ~16 s.
+ */
+const HANGUP_WAIT_MS = 5_000;
 
 /** The parts of the environment the session uses, replaceable in tests. */
 export interface PttSessionDeps {
@@ -190,6 +203,7 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
             if (generation !== this.generation) return;
             this.set({ phase: "connected" });
             this.recompute();
+            this.checkParentState(); // turned off while joining
         } catch (e) {
             logger.warn("psst ptt: joining failed", e);
             if (generation !== this.generation) return;
@@ -198,18 +212,21 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
         }
     }
 
-    /** Hang up and leave the PTT room. */
+    /** Hang up and leave the PTT room (its creator stays in it, so that the other members can still join). */
     public async leave(): Promise<void> {
         if (this._view.phase === "idle" && !this._call) return;
         this.generation++;
         if (this._view.transmitting) this.releaseFloor(false);
         const pttRoomId = this._view.pttRoomId;
-        await this.teardown(true);
-        if (pttRoomId && this.client?.getRoom(pttRoomId)?.getMyMembership() === KnownMembership.Join) {
-            await this.client.leave(pttRoomId).catch((e) => logger.warn("psst ptt: leaving the PTT room failed", e));
-        }
+        const client = this.client;
+        // The bar shows "disconnected" at once; the hang-up finishes in the background.
         this._view = IDLE;
         this.emit(PTT_UPDATE);
+        await this.teardown(true);
+        const room = pttRoomId ? client?.getRoom(pttRoomId) : null;
+        if (client && room?.getMyMembership() === KnownMembership.Join && !isRoomCreator(room, client.getUserId())) {
+            await client.leave(room.roomId).catch((e) => logger.warn("psst ptt: leaving the PTT room failed", e));
+        }
     }
 
     /** Clears the session without network calls (logout). */
@@ -240,7 +257,7 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
             call.off(CallEvent.Close, this.onCallClosed);
             call.off(CallEvent.Destroy, this.onCallClosed);
             if (hangUp && call.connectionState === ConnectionState.Connected) {
-                await call.disconnect().catch((e) => logger.warn("psst ptt: hanging up failed", e));
+                await hangUpCall(call);
             }
             call.presented = false;
             ActiveWidgetStore.instance.destroyPersistentWidget(call.widget.id, call.roomId);
@@ -315,6 +332,7 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
         client.on(RoomEvent.Timeline, this.onTimeline);
         client.on(MatrixEventEvent.Decrypted, this.onEvent);
         client.on(ClientEvent.Room, this.onRoom);
+        client.on(RoomStateEvent.Events, this.onStateEvent);
         room.on(RoomEvent.LocalEchoUpdated, this.onEvent);
         this.rtcSession = client.matrixRTC.getRoomSession(room);
         this.rtcSession.on(MatrixRTCSessionEvent.MembershipsChanged, this.onMemberships);
@@ -327,12 +345,27 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
         client?.off(RoomEvent.Timeline, this.onTimeline);
         client?.off(MatrixEventEvent.Decrypted, this.onEvent);
         client?.off(ClientEvent.Room, this.onRoom);
+        client?.off(RoomStateEvent.Events, this.onStateEvent);
         this.pttRoom?.off(RoomEvent.LocalEchoUpdated, this.onEvent);
         this.rtcSession?.off(MatrixRTCSessionEvent.MembershipsChanged, this.onMemberships);
         this.rtcSession = null;
     }
 
     private readonly onRoom = (): void => this.recompute();
+
+    private readonly onStateEvent = (ev: MatrixEvent): void => {
+        if (ev.getRoomId() === this._view.parentRoomId && ev.getType() === PSST_PTT_STATE_TYPE) this.checkParentState();
+    };
+
+    /** Turned off by an admin (or moved to another PTT room): disconnect, the bar is gone. */
+    private checkParentState(): void {
+        const { phase, parentRoomId, pttRoomId } = this._view;
+        if (phase !== "connected" && phase !== "joining") return;
+        const parent = parentRoomId ? this.client?.getRoom(parentRoomId) : null;
+        if (!parent || activePttRoomIdOf(parent) === pttRoomId) return;
+        logger.info("psst ptt: the walkie-talkie was turned off, disconnecting");
+        void this.leave();
+    }
     private readonly onMemberships = (): void => this.recompute();
     private readonly onTimeline = (ev: MatrixEvent): void => this.onEvent(ev);
 
@@ -450,6 +483,11 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
         this._view = { ...IDLE, phase: "connected", parentRoomId, pttRoomId };
     }
 
+    /** For tests: a state event of the parent arrived. */
+    public handleStateEventForTest(ev: MatrixEvent): void {
+        this.onStateEvent(ev);
+    }
+
     /** For tests: feed a floor event. */
     public handleEventForTest(ev: MatrixEvent): void {
         this.onEvent(ev);
@@ -487,6 +525,24 @@ async function waitForConnected(call: ElementCall): Promise<void> {
         };
         call.on(CallEvent.ConnectionState, onState);
     });
+}
+
+/** Hangs up; done when Element Call closes itself (it does not answer the hang-up request) or after a few seconds. */
+export async function hangUpCall(call: ElementCall, waitMs = HANGUP_WAIT_MS): Promise<void> {
+    let done: () => void = () => {};
+    const closed = new Promise<void>((resolve) => {
+        done = resolve;
+        call.once(CallEvent.Close, done);
+        call.once(CallEvent.Destroy, done);
+    });
+    const timer = window.setTimeout(done, waitMs);
+    try {
+        await Promise.race([call.disconnect().catch((e) => logger.warn("psst ptt: hanging up failed", e)), closed]);
+    } finally {
+        window.clearTimeout(timer);
+        call.off(CallEvent.Close, done);
+        call.off(CallEvent.Destroy, done);
+    }
 }
 
 /** Ends the user's other calls, as joining a group call does (only one call is kept on screen). */
