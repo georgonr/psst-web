@@ -24,6 +24,7 @@ import RoomAvatar from "../views/avatars/RoomAvatar";
 import { WidgetPipViewModel, type Props as WidgetPipViewModelProps } from "../../viewmodels/room/WidgetPipViewModel";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { DocumentPipStoreEvent } from "../../stores/DocumentPipStore";
+import { isPsstPttRoomId } from "../../psst/ptt/pttRoomType";
 
 const SHOW_CALL_IN_STATES = [
     CallState.Connected,
@@ -239,7 +240,9 @@ class PipContainerInner extends React.Component<IProps, IState> {
         // viewing a different room OR because it is in none of the possible
         // containers of the room view. A call showing in a browser Picture-in-Picture window (see
         // DocumentPipStore) is on screen already, in a window of its own.
-        const showWidgetInPip = (fromAnotherRoom || notDocked) && !inDocumentPip;
+        // PSST (R-2701, F): the walkie-talkie's call stays hidden (PsstPttHost keeps it mounted)
+        const isPtt = isPsstPttRoomId(this.context.client, persistentRoomId);
+        const showWidgetInPip = (fromAnotherRoom || notDocked) && !inDocumentPip && !isPtt;
 
         this.setState({ showWidgetInPip, persistentWidgetId, persistentRoomId });
     }

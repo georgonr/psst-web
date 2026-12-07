@@ -41,6 +41,7 @@ import { useScopedRoomContext } from "../../contexts/ScopedRoomContext";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import SdkConfig from "../../SdkConfig";
 import { ensureSlotOpen } from "../../utils/room/rtcSlot";
+import { isPsstPttRoomId } from "../../psst/ptt/pttRoomType";
 
 const logger = rootLogger.getChild("useRoomCall");
 
@@ -234,8 +235,9 @@ export const useRoomCall = (
     // We only want to prompt to pin the widget if it's not element call based.
     const isECWidget = WidgetType.CALL.matches(widget?.type ?? "");
     const promptPinWidget = !isECWidget && canPinWidget && !widgetPinned;
+    // PSST (R-2701, F): a walkie-talkie does not block calls (starting one ends the walkie-talkie)
     const connectedCalls = useEventEmitterState(CallStore.instance, CallStoreEvent.ConnectedCalls, () =>
-        Array.from(CallStore.instance.connectedCalls),
+        Array.from(CallStore.instance.connectedCalls).filter((call) => !isPsstPttRoomId(room.client, call.roomId)),
     );
 
     const state = useMemo((): State => {

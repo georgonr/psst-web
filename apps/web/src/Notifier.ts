@@ -48,6 +48,7 @@ import ToastStore from "./stores/ToastStore";
 import { stripPlainReply } from "./utils/Reply";
 import { BackgroundAudio } from "./audio/BackgroundAudio";
 import { type MatrixDispatcher } from "./dispatcher/dispatcher.ts";
+import { isPsstPttRoom } from "./psst/ptt/pttRoomType";
 
 /*
  * Dispatches:
@@ -653,6 +654,8 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
      * @returns A promise that will always resolve.
      */
     private async handleRTCNotification(ev: MatrixEvent, toaster: ToastStore, room: Room): Promise<void> {
+        // PSST (R-2701, F): a walkie-talkie never rings
+        if (isPsstPttRoom(room)) return;
         // TODO: Use the call_id to get the *correct* call. We assume there is only one call per room here.
         const rtcSession = room && room.client.matrixRTC.getRoomSession(room);
         if (

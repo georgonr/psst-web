@@ -51,6 +51,7 @@ import {
     resolveSavedRoom,
     savedRoomCreateOptions,
 } from "./saved";
+import { isPsstPttRoom } from "../ptt/pttRoomType";
 
 export const PSST_ORGANIZE_UPDATE = "psst_organize_update" as const;
 
@@ -253,7 +254,7 @@ export class PsstOrganizeStore extends TypedEventEmitter<OrganizeEvents, Organiz
 
     private joinedRooms(): Room[] {
         return (this.client?.getVisibleRooms() ?? []).filter(
-            (r) => r.getMyMembership() === KnownMembership.Join && !r.isSpaceRoom(),
+            (r) => r.getMyMembership() === KnownMembership.Join && !r.isSpaceRoom() && !isPsstPttRoom(r),
         );
     }
 

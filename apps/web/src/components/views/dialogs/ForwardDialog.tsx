@@ -65,6 +65,7 @@ import SettingsStore from "../../../settings/SettingsStore";
 import { parseEvent } from "../../../editor/deserialize";
 import EditorModel from "../../../editor/model";
 import { forwardContentWithSource } from "../../../psst/rooms/channelEvents";
+import { isPsstPttRoom } from "../../../psst/ptt/pttRoomType";
 
 const AVATAR_SIZE = 30;
 
@@ -294,7 +295,13 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
             sortRoomsByRecency(
                 cli
                     .getVisibleRooms(msc3946DynamicRoomPredecessors)
-                    .filter((room) => room.getMyMembership() === KnownMembership.Join && !room.isSpaceRoom()),
+                    // PSST (R-2701, F): never to a walkie-talkie room
+                    .filter(
+                        (room) =>
+                            room.getMyMembership() === KnownMembership.Join &&
+                            !room.isSpaceRoom() &&
+                            !isPsstPttRoom(room),
+                    ),
                 cli.getSafeUserId(),
             ),
         [cli, msc3946DynamicRoomPredecessors],
