@@ -204,15 +204,24 @@ const config: Omit<Writable<Configuration>, "electronFuses"> & {
     },
     // PSST: no DMG badge icon (needs pyobjc Quartz on the runner); the DMG uses the app icon
     dmg: {},
+    // PSST (R-2701-UX): Windows = one per-user NSIS installer (psst-windows-<date>-b<N>-setup.exe, D54) instead of
+    // the per-machine MSI + Squirrel setup.exe of b38–b42. No admin rights, no reboot: the installer closes a running
+    // psst (CHECK_APP_RUNNING), replaces the files atomically and starts psst again (runAfterFinish; silent:
+    // --force-run). build/installer.nsh removes the old MSI / Squirrel install once (build/psst-migrate.ps1).
     win: {
-        target: ["squirrel", "msi"],
+        target: ["nsis"],
         signtoolOptions: {
             signingHashAlgorithms: ["sha256"],
         },
         icon: "build/icon.ico",
     },
-    msi: {
-        perMachine: true,
+    nsis: {
+        oneClick: true,
+        perMachine: false,
+        runAfterFinish: true,
+        deleteAppDataOnUninstall: false, // chats and keys (%APPDATA%\psst) survive uninstall and every update
+        differentialPackage: false, // no electron-updater: the app updates from latest.json (psst-update-check.ts)
+        artifactName: "psst-${version}-setup.${ext}",
     },
     directories: {
         output: "dist",
@@ -289,6 +298,42 @@ if (process.env.ED_SIGNTOOL_SUBJECT_NAME && process.env.ED_SIGNTOOL_THUMBPRINT) 
     config.win.signtoolOptions!.certificateSubjectName = process.env.ED_SIGNTOOL_SUBJECT_NAME;
     config.win.signtoolOptions!.certificateSha1 = process.env.ED_SIGNTOOL_THUMBPRINT;
     config.extraMetadata.electron_windows_cert_sn = config.win.signtoolOptions!.certificateSubjectName;
+}
+
+/**
+ * PSST (R-2701-UX): Microsoft Artifact Signing (formerly Trusted Signing), only when every value is set — CI maps the
+ * GitHub secrets ARTIFACT_SIGNING_ENDPOINT / _ACCOUNT / _PROFILE to these env vars and passes AZURE_TENANT_ID,
+ * AZURE_CLIENT_ID, AZURE_CLIENT_SECRET to the TrustedSigning PowerShell module (EnvironmentCredential). Signs
+ * psst.exe, the installer, the uninstaller and the bundled .dll / .node binaries. Without them: unsigned, as before.
+ * docs/windows-signing-azure.md in georgonr/psst.
+ */
+const azureSign = {
+    endpoint: process.env.PSST_AZ_SIGN_ENDPOINT,
+    codeSigningAccountName: process.env.PSST_AZ_SIGN_ACCOUNT,
+    certificateProfileName: process.env.PSST_AZ_SIGN_PROFILE,
+};
+if (
+    azureSign.endpoint &&
+    azureSign.codeSigningAccountName &&
+    azureSign.certificateProfileName &&
+    process.env.AZURE_TENANT_ID &&
+    process.env.AZURE_CLIENT_ID &&
+    process.env.AZURE_CLIENT_SECRET
+) {
+    // electron-builder: azureSignOptions cannot be combined with signtoolOptions
+    delete config.win.signtoolOptions;
+    config.win.azureSignOptions = {
+        endpoint: azureSign.endpoint,
+        codeSigningAccountName: azureSign.codeSigningAccountName,
+        certificateProfileName: azureSign.certificateProfileName,
+        // subject CN of the Public Trust certificate = the validated organisation; electron-builder only uses it for
+        // electron-updater's signature check, which psst does not use
+        publisherName: process.env.PSST_AZ_SIGN_PUBLISHER || "MACET, s.r.o.",
+    };
+    config.win.signExts = [".dll", ".node"];
+    console.log(
+        `Windows signing: Artifact Signing account ${azureSign.codeSigningAccountName} at ${azureSign.endpoint}`,
+    );
 }
 
 if (os.platform() === "linux") {
