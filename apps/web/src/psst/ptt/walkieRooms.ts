@@ -20,6 +20,7 @@ import { viaServerOf } from "../communities/communities";
 import { communityRooms } from "../communities/communityEvents";
 import { activePttRoomIdOf, canChangePtt, canHavePtt, isRoomCreator, setPttEnabled } from "./pttRooms";
 import { isPsstPttRoom } from "./pttRoomType";
+import { PSST_PTT_STATE_TYPE } from "./pttCodec";
 import {
     parseWalkieMarker,
     PSST_WALKIE_STATE_TYPE,
@@ -43,6 +44,7 @@ export function walkieCandidateOf(room: Room): WalkieCandidate {
         isPttRoom: isPsstPttRoom(room),
         pttEnabled: activePttRoomIdOf(room) !== null,
         markerKind: walkieMarkerOf(room)?.kind ?? null,
+        pttSet: Object.keys(room.currentState?.getStateEvents(PSST_PTT_STATE_TYPE, "")?.getContent() ?? {}).length > 0,
     };
 }
 

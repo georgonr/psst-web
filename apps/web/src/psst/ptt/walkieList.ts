@@ -23,6 +23,8 @@ export interface WalkieCandidate {
     pttEnabled: boolean;
     /** The walkie-room marker, when the room has one (also seen in an invite's stripped state). */
     markerKind: WalkieKind | null;
+    /** PSST (R-2701-UX QA): `eu.macet.psst.ptt` is set at all (on or off); an admin turned it off when not enabled. */
+    pttSet?: boolean;
 }
 
 /**
@@ -36,9 +38,12 @@ export function isListedWalkie(c: WalkieCandidate): boolean {
     return false;
 }
 
-/** A0.3: the marker without `eu.macet.psst.ptt` means "finish setup" (step 2 failed or is still running). */
+/**
+ * A0.3: the marker without `eu.macet.psst.ptt` means "finish setup" (step 2 failed or is still running). A walkie room
+ * an admin turned off (`{"enabled":false}`) is not set up again (PSST R-2701-UX QA: the creator's client re-enabled it).
+ */
 export function needsWalkieSetup(c: WalkieCandidate): boolean {
-    return c.membership === "join" && !c.isPttRoom && c.markerKind !== null && !c.pttEnabled;
+    return c.membership === "join" && !c.isPttRoom && c.markerKind !== null && !c.pttEnabled && !c.pttSet;
 }
 
 export interface WalkieSortable {

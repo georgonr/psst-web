@@ -51,6 +51,9 @@ describe("which rooms the Walkie-talkie tab lists", () => {
         expect(needsWalkieSetup({ ...base, pttEnabled: false, markerKind: "group" })).toBe(true);
         expect(needsWalkieSetup({ ...base, pttEnabled: true, markerKind: "group" })).toBe(false);
         expect(needsWalkieSetup({ ...base, pttEnabled: false, markerKind: null })).toBe(false);
+        // PSST (R-2701-UX QA): turned off by an admin ({"enabled":false}) is not "finish setup" (no silent re-enable)
+        expect(needsWalkieSetup({ ...base, pttEnabled: false, pttSet: true, markerKind: "group" })).toBe(false);
+        expect(needsWalkieSetup({ ...base, pttEnabled: false, pttSet: false, markerKind: "direct" })).toBe(true);
         expect(needsWalkieSetup({ ...base, membership: "invite", pttEnabled: false, markerKind: "group" })).toBe(
             false,
         );
