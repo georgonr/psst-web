@@ -29,6 +29,7 @@ import {
 import DMRoomMap from "../../utils/DMRoomMap";
 import { viaServerOf } from "../communities/communities";
 import { isPsstPttRoom } from "./pttRoomType";
+import { parseWalkieMarker, PSST_WALKIE_STATE_TYPE } from "./walkieCodec";
 
 export { isPsstPttRoom, isPsstPttRoomId } from "./pttRoomType";
 
@@ -46,10 +47,16 @@ export function activePttRoomIdOf(room: Room | null | undefined): string | null 
     return isPttParentOn(state) ? state.roomId : null;
 }
 
-/** Where the walkie-talkie may be: groups and channels — not direct chats, communities or PTT rooms themselves. */
+/**
+ * Where the walkie-talkie may be: groups and channels — not communities or PTT rooms themselves. PSST (R-2701-UX, A0,
+ * A5): a direct chat only when it was created as a 1:1 walkie-talkie (marker) or it is already on there.
+ */
 export function canHavePtt(room: Room): boolean {
     if (room.isSpaceRoom() || isPsstPttRoom(room)) return false;
-    if (DMRoomMap.shared()?.getUserIdForRoomId(room.roomId)) return false;
+    if (DMRoomMap.shared()?.getUserIdForRoomId(room.roomId)) {
+        const marker = parseWalkieMarker(room.currentState.getStateEvents(PSST_WALKIE_STATE_TYPE, "")?.getContent());
+        return marker !== null || activePttRoomIdOf(room) !== null;
+    }
     return true;
 }
 

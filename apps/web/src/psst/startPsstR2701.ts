@@ -17,6 +17,7 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { startPsstCommunities } from "./communities/communityService";
 import { startPsstWelcome } from "./rooms/welcomeEvents";
 import { PsstPttSession } from "./ptt/pttSession";
+import { startPsstPttMembership } from "./ptt/pttMembership";
 
 export function startPsstR2701(client: MatrixClient): () => void {
     const stops: Array<() => void> = [];
@@ -42,7 +43,14 @@ export function startPsstR2701(client: MatrixClient): () => void {
     };
 }
 
-/** PSST (R-2701, F): nothing runs until the user joins a walkie-talkie; logout drops the session. */
-function startPsstPtt(_client: MatrixClient): () => void {
-    return () => PsstPttSession.instance.reset();
+/**
+ * PSST (R-2701, F): logout drops the session. PSST (R-2701-UX, A0.4): the user stays in PTT rooms after disconnecting;
+ * they are left with the parent or when the parent turns the walkie-talkie off.
+ */
+function startPsstPtt(client: MatrixClient): () => void {
+    const stopMembership = startPsstPttMembership(client);
+    return () => {
+        stopMembership();
+        PsstPttSession.instance.reset();
+    };
 }

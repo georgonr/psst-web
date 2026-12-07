@@ -14,8 +14,8 @@ Please see LICENSE files in the repository root for full details.
  *   not shown: `PsstPttHost` keeps the widget in a 1 px hidden tile.
  * - Floor: `eu.macet.psst.ptt_floor` take / release events (encrypted like every event of the room), with local tones,
  *   the 60 s limit and the conflict rule of `PttFloorModel`; after a take the iOS wake request.
- * - Leave: hang up and leave the PTT room — except for its creator, who keeps it joinable (see `isRoomCreator`). Also when an
- *   admin turns the walkie-talkie off (or points it to another PTT room) while connected.
+ * - Leave: hang up; the user stays in the PTT room (R-2701-UX, A0.4). Also when an admin turns the walkie-talkie off (or
+ *   points it to another PTT room) while connected.
  */
 
 import {
@@ -47,7 +47,7 @@ import {
     PSST_PTT_STATE_TYPE,
 } from "./pttCodec";
 import { PttFloorModel, pressOutcome, PTT_TAKE_SLACK_MS, type PttTake } from "./pttFloor";
-import { activePttRoomIdOf, isRoomCreator, sendPttWake, silencePttRoom } from "./pttRooms";
+import { activePttRoomIdOf, sendPttWake, silencePttRoom } from "./pttRooms";
 import { playPttTone, primePttTones, type PttTone } from "./pttTones";
 
 export type PttPhase = "idle" | "joining" | "connected" | "error";
@@ -212,21 +212,19 @@ export class PsstPttSession extends TypedEventEmitter<typeof PTT_UPDATE, { [PTT_
         }
     }
 
-    /** Hang up and leave the PTT room (its creator stays in it, so that the other members can still join). */
+    /**
+     * Hang up. PSST (R-2701-UX, A0.4): only the MatrixRTC session is left — the user stays joined in the PTT room, so
+     * the Walkie-talkie tab can show who is connected and who speaks. The PTT room is left only with the parent or
+     * when the parent turns the walkie-talkie off (`pttMembership.ts`).
+     */
     public async leave(): Promise<void> {
         if (this._view.phase === "idle" && !this._call) return;
         this.generation++;
         if (this._view.transmitting) this.releaseFloor(false);
-        const pttRoomId = this._view.pttRoomId;
-        const client = this.client;
         // The bar shows "disconnected" at once; the hang-up finishes in the background.
         this._view = IDLE;
         this.emit(PTT_UPDATE);
         await this.teardown(true);
-        const room = pttRoomId ? client?.getRoom(pttRoomId) : null;
-        if (client && room?.getMyMembership() === KnownMembership.Join && !isRoomCreator(room, client.getUserId())) {
-            await client.leave(room.roomId).catch((e) => logger.warn("psst ptt: leaving the PTT room failed", e));
-        }
     }
 
     /** Clears the session without network calls (logout). */

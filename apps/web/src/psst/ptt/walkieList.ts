@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
  * which existing 1:1 walkie-talkie to reuse. No client here, so it is tested against the spec.
  */
 
+import { type PttParentState } from "./pttCodec";
 import { type WalkieKind } from "./walkieCodec";
 
 export interface WalkieCandidate {
@@ -100,3 +101,19 @@ export function orderConnected(userIds: readonly string[], speakerId: string | n
     }
     return unique;
 }
+
+/**
+ * PSST (R-2701-UX, A0.4): whether to leave a joined PTT room. `parentMembership` is my membership in its parent, or "unknown" while the parent
+ * is not known (or the client has not synced yet), `parentState` its `eu.macet.psst.ptt`.
+ */
+export function shouldLeavePttRoom(
+    parentMembership: string | "unknown",
+    parentState: PttParentState | null,
+    pttRoomId: string,
+): boolean {
+    if (parentMembership === "leave" || parentMembership === "ban") return true;
+    if (parentMembership !== "join" || !parentState) return false;
+    if (!parentState.enabled) return true;
+    return !!parentState.roomId && parentState.roomId !== pttRoomId;
+}
+

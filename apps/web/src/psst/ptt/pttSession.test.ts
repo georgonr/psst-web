@@ -191,7 +191,8 @@ describe("walkie-talkie session (floor control)", () => {
         return ptt;
     };
 
-    it("turned off by an admin while connected: releases, disconnects and leaves the PTT room", async () => {
+    // PSST (R-2701-UX, A0.4): the session only hangs up; leaving the PTT room is up to pttMembership
+    it("turned off by an admin while connected: releases and disconnects (the PTT room is left by pttMembership)", async () => {
         const parent = parentWithState({ enabled: false, version: 1 });
         const ptt = pttRoomCreatedBy(BORIS);
         vi.mocked(client.getRoom).mockImplementation((id) => (id === PARENT ? parent : id === PTT ? ptt : null));
@@ -202,7 +203,7 @@ describe("walkie-talkie session (floor control)", () => {
         expect(session.view.transmitting).toBe(false);
         expect(sent()[1][2]).toEqual({ action: "release", seq: 1, version: 1 });
         await vi.advanceTimersByTimeAsync(0);
-        expect(client.leave).toHaveBeenCalledWith(PTT);
+        expect(client.leave).not.toHaveBeenCalled();
         session.press(); // the Space bar does nothing any more
         expect(sent()).toHaveLength(2);
     });
@@ -222,12 +223,13 @@ describe("walkie-talkie session (floor control)", () => {
         expect(client.leave).not.toHaveBeenCalled();
     });
 
-    it("a member who did not create it leaves the PTT room on disconnect", async () => {
+    it("a member who did not create it stays in the PTT room on disconnect (R-2701-UX, A0.4)", async () => {
         const ptt = pttRoomCreatedBy(BORIS);
         vi.mocked(client.getRoom).mockImplementation((id) => (id === PTT ? ptt : null));
         vi.mocked(client.leave).mockResolvedValue({});
         await session.leave();
-        expect(client.leave).toHaveBeenCalledWith(PTT);
+        expect(session.view.phase).toBe("idle");
+        expect(client.leave).not.toHaveBeenCalled();
     });
 
     it("hanging up does not wait for a reply Element Call never sends: done when it closes", async () => {
