@@ -122,12 +122,20 @@ export interface PsstWelcomeCandidate {
     body: string;
 }
 
-/** The welcome card for a member: the newest decrypted welcome event sent at or after their own join. */
+/**
+ * The welcome card for a member: the newest decrypted welcome event sent at or after their own join.
+ *
+ * PSST (R-2701): only for new members — whoever was already a member when the welcome was set (`welcomeSetTs`, the
+ * `origin_server_ts` of the original welcome or of its state) is not new, so neither the original nor the re-posts
+ * for later joins give them a card.
+ */
 export function welcomeForMember(
     candidates: PsstWelcomeCandidate[],
     myJoinTs: number | undefined,
+    welcomeSetTs?: number,
 ): PsstWelcomeCandidate | null {
     if (myJoinTs === undefined) return null;
+    if (welcomeSetTs !== undefined && myJoinTs <= welcomeSetTs) return null;
     let best: PsstWelcomeCandidate | null = null;
     for (const c of candidates) {
         if (c.ts < myJoinTs) continue;

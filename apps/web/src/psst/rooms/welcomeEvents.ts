@@ -146,7 +146,12 @@ export function welcomeCardFor(room: Room, client: MatrixClient): PsstWelcomeCan
     const candidates = welcomeEventsInTimeline(room).filter(
         (c) => c.sender !== me && (joinTs === undefined || c.ts - joinTs <= CARD_WINDOW_MS),
     );
-    return welcomeForMember(candidates, joinTs);
+    // PSST (R-2701): members who were already in the room when the welcome was set get no card.
+    const originalId = welcomeStateOfRoom(room).eventId;
+    const setTs =
+        (originalId ? room.findEventById(originalId)?.getTs() : undefined) ??
+        room.currentState.getStateEvents(PSST_WELCOME_EVENT_TYPE, "")?.getTs();
+    return welcomeForMember(candidates, joinTs, setTs);
 }
 
 // ----- Re-posts -----

@@ -118,6 +118,18 @@ describe("welcome re-posts", () => {
         expect(welcomeForMember(candidates, 800)).toBeNull();
         expect(welcomeForMember(candidates, undefined)).toBeNull();
     });
+
+    it("gives no card to members who were already in the room when the welcome was set", () => {
+        const candidates = [
+            { eventId: "$orig", ts: 300, body: "original" },
+            { eventId: "$repost", ts: 900, body: "repost for a later join" },
+        ];
+        // joined at 100, welcome set at 300: an existing member — neither the original nor the later re-post
+        expect(welcomeForMember(candidates, 100, 300)).toBeNull();
+        expect(welcomeForMember(candidates, 300, 300)).toBeNull();
+        // joined at 800, after the welcome was set: a new member gets the re-post
+        expect(welcomeForMember(candidates, 800, 300)?.eventId).toBe("$repost");
+    });
 });
 
 describe("forward with source", () => {
