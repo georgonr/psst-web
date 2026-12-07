@@ -72,6 +72,44 @@ type Phase =
  * most 60 s, shorter than 0.5 s is discarded. Square 384×384 MP4 (H.264 + AAC) cropped from the centre; the live
  * preview is mirrored, the recording is not (like iOS). Sent as an encrypted m.video with `info.circle`.
  */
+/**
+ * The record button: held with the pointer (down starts, up / leave stops), or toggled from the keyboard.
+ *
+ * PSST (R-2701): AccessibleButton consumes Space and Enter in its own key handlers and turns them into `onClick`, so
+ * an `onKeyDown` here never ran and the keyboard could not record. Keyboard activation therefore arrives as an
+ * `onClick` with a keyboard event; the pointer's own click (after down / up) is ignored.
+ */
+export function RoundVideoRecordButton({
+    recording,
+    disabled,
+    onStart,
+    onStop,
+}: {
+    recording: boolean;
+    disabled: boolean;
+    onStart: () => void;
+    onStop: () => void;
+}): JSX.Element {
+    return (
+        <AccessibleButton
+            className={"psst_RoundVideo_record" + (recording ? " psst_RoundVideo_record_on" : "")}
+            aria-label={_t("psst_media|round_video_record_a11y")}
+            aria-pressed={recording}
+            disabled={disabled}
+            onPointerDown={onStart}
+            onPointerUp={onStop}
+            onPointerLeave={onStop}
+            onClick={(e: React.SyntheticEvent) => {
+                if (e.type === "click") return; // the pointer already started / stopped
+                if (recording) onStop();
+                else onStart();
+            }}
+        >
+            {_t("psst_media|round_video_record_a11y")}
+        </AccessibleButton>
+    );
+}
+
 export default function RoundVideoRecorderDialog({ room, relation, onFinished }: Props): JSX.Element {
     const brand = SdkConfig.get().brand;
     const mimeType = useRef(roundVideoRecorderType());
@@ -253,26 +291,12 @@ export default function RoundVideoRecorderDialog({ room, relation, onFinished }:
                               })
                             : _t("psst_media|round_video_hold_hint", { seconds: ROUND_VIDEO_MAX_MS / 1000 })}
                     </p>
-                    <AccessibleButton
-                        className={
-                            "psst_RoundVideo_record" + (phase.kind === "recording" ? " psst_RoundVideo_record_on" : "")
-                        }
-                        aria-label={_t("psst_media|round_video_record_a11y")}
+                    <RoundVideoRecordButton
+                        recording={phase.kind === "recording"}
                         disabled={phase.kind === "starting"}
-                        onPointerDown={start}
-                        onPointerUp={stop}
-                        onPointerLeave={stop}
-                        onKeyDown={(e: React.KeyboardEvent) => {
-                            if (e.key === " " || e.key === "Enter") {
-                                e.preventDefault();
-                                if (phase.kind === "recording") stop();
-                                else start();
-                            }
-                        }}
-                        onClick={() => {}}
-                    >
-                        {_t("psst_media|round_video_record_a11y")}
-                    </AccessibleButton>
+                        onStart={start}
+                        onStop={stop}
+                    />
                 </>
             );
     }
