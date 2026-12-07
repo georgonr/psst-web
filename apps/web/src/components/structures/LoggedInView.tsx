@@ -60,6 +60,7 @@ import LeftPanelLiveShareWarning from "../views/beacon/LeftPanelLiveShareWarning
 import HomePage from "./HomePage";
 import { PipContainer } from "./PipContainer";
 import { PsstPttHost } from "../../psst/ptt/PsstPttHost";
+import { PsstWalkieView } from "../../psst/ptt/PsstWalkieView";
 import { monitorSyncedPushRules } from "../../utils/pushRules/monitorSyncedPushRules";
 import { MatrixClientContextProvider } from "./MatrixClientContextProvider";
 import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNavigation";
@@ -642,6 +643,10 @@ class LoggedInView extends React.Component<IProps, IState> {
 
             case PageTypes.HomePage:
                 pageElement = <HomePage justRegistered={this.props.justRegistered} />;
+                break;
+
+            case PageTypes.PsstWalkie: // PSST (R-2701-UX, A1)
+                pageElement = <PsstWalkieView />;
                 break;
 
             case PageTypes.UserView:

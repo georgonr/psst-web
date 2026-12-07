@@ -161,7 +161,8 @@ describe("<SpacePanel />", () => {
                 .getByRole("button", { name: /^(?!Options$).*/ }) // filter out the 'options' buttons within the buttons
                 .getAttribute("aria-label"),
         );
-        expect(metaSpaceLabels).toEqual(["Home", "Other rooms", "Conferences"]);
+        // PSST (R-2701-UX, A1): „Vysielačka / Walkie-talkie“ follows the meta spaces
+        expect(metaSpaceLabels).toEqual(["Home", "Other rooms", "Conferences", "Walkie-talkie"]);
 
         spySettingsStore.mockRestore();
     });

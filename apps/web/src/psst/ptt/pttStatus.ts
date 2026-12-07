@@ -53,7 +53,8 @@ export function pttLiveStatus(client: MatrixClient, parent: Room, now = Date.now
     const pttRoom = pttRoomId ? client.getRoom(pttRoomId) : null;
     const session = PsstPttSession.instance;
     const view = session.view;
-    const meConnected = view.phase === "connected" && view.parentRoomId === parent.roomId && view.pttRoomId === pttRoomId;
+    const meConnected =
+        view.phase === "connected" && view.parentRoomId === parent.roomId && view.pttRoomId === pttRoomId;
     if (!pttRoom || pttRoom.getMyMembership() !== KnownMembership.Join) return { ...NONE, meConnected };
     const members = client.matrixRTC.getRoomSession(pttRoom).memberships.map((m) => m.sender ?? m.userId);
     if (meConnected && !members.includes(client.getSafeUserId())) members.unshift(client.getSafeUserId());
@@ -88,7 +89,8 @@ export function useWalkieTick(client: MatrixClient): number {
         };
         const onEvent = (ev: MatrixEvent): void => {
             const type = ev.getType();
-            if (type === PSST_PTT_FLOOR_TYPE || type.startsWith("eu.macet.psst.") || type === "m.room.encrypted") bump();
+            if (type === PSST_PTT_FLOOR_TYPE || type.startsWith("eu.macet.psst.") || type === "m.room.encrypted")
+                bump();
         };
         const session = PsstPttSession.instance;
         client.on(RoomEvent.Timeline, onEvent);

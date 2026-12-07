@@ -12,6 +12,8 @@ enum PageType {
     HomePage = "home_page",
     RoomView = "room_view",
     UserView = "user_view",
+    // PSST (R-2701-UX, A1): the Walkie-talkie screen (list / one walkie-talkie) in the main area
+    PsstWalkie = "psst_walkie",
 }
 
 export default PageType;

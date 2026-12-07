@@ -196,6 +196,51 @@ exports[`<UserInfo /> > with crypto enabled > renders <BasicUserInfo /> 1`] = `
         </p>
       </div>
       <div
+        class="mx_AccessibleButton mx_PsstWalkieProfileButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary_outline"
+        data-testid="psst-walkie-profile-button"
+        role="button"
+        tabindex="0"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="1em"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="1em"
+        >
+          <circle
+            cx="12"
+            cy="10"
+            fill="currentColor"
+            r="2"
+            stroke="none"
+          />
+          <path
+            d="M12 12v9"
+          />
+          <path
+            d="M9 21h6"
+          />
+          <path
+            d="M8.5 6.5a5 5 0 0 0 0 7"
+          />
+          <path
+            d="M15.5 6.5a5 5 0 0 1 0 7"
+          />
+          <path
+            d="M5.6 3.6a9 9 0 0 0 0 12.8"
+          />
+          <path
+            d="M18.4 3.6a9 9 0 0 1 0 12.8"
+          />
+        </svg>
+        Walkie-talkie
+      </div>
+      <div
         class="mx_UserInfo_container"
       >
         <button
@@ -551,6 +596,51 @@ exports[`<UserInfo /> > with crypto enabled > should render a deactivate button 
         >
           Only you see this name — in your chats, messages, member lists and search. It is stored end-to-end encrypted in a private room that only your devices can read; the server never sees it. On this device it is kept only in memory and read again from that room at every start.
         </p>
+      </div>
+      <div
+        class="mx_AccessibleButton mx_PsstWalkieProfileButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary_outline"
+        data-testid="psst-walkie-profile-button"
+        role="button"
+        tabindex="0"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="1em"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="1em"
+        >
+          <circle
+            cx="12"
+            cy="10"
+            fill="currentColor"
+            r="2"
+            stroke="none"
+          />
+          <path
+            d="M12 12v9"
+          />
+          <path
+            d="M9 21h6"
+          />
+          <path
+            d="M8.5 6.5a5 5 0 0 0 0 7"
+          />
+          <path
+            d="M15.5 6.5a5 5 0 0 1 0 7"
+          />
+          <path
+            d="M5.6 3.6a9 9 0 0 0 0 12.8"
+          />
+          <path
+            d="M18.4 3.6a9 9 0 0 1 0 12.8"
+          />
+        </svg>
+        Walkie-talkie
       </div>
       <div
         class="mx_UserInfo_container"

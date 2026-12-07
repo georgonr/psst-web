@@ -73,6 +73,7 @@ import { psstMaybeAutoOpenAlerts } from "../../utils/PsstAlerts";
 import { startPsstScreenProtection } from "../../utils/PsstScreenProtection";
 import { startPsstR2612b } from "../../psst/startPsstR2612b";
 import { startPsstR2701 } from "../../psst/startPsstR2701";
+import { PSST_VIEW_WALKIE, PSST_WALKIE_SCREEN, PsstWalkieNav } from "../../psst/ptt/walkieNav";
 import { type OpenToTabPayload } from "../../dispatcher/payloads/OpenToTabPayload";
 import ErrorDialog from "../views/dialogs/ErrorDialog";
 import {
@@ -527,6 +528,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 PosthogTrackers.instance.trackPageChange(this.state.view, this.state.page_type, durationMs);
             }
         }
+        // PSST (R-2701-UX, A1): the space panel highlights "Vysielačka" while its screen is shown
+        if (prevState.page_type !== this.state.page_type) {
+            PsstWalkieNav.instance.setActive(this.state.page_type === PageType.PsstWalkie);
+        }
         if (this.focusNext === "composer") {
             dis.fire(Action.FocusSendMessageComposer);
             this.focusNext = undefined;
@@ -871,6 +876,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             case Action.ViewHomePage:
                 this.viewHome(payload.justRegistered);
                 break;
+            case PSST_VIEW_WALKIE: // PSST (R-2701-UX, A1)
+                this.viewPsstWalkie(payload.room_id ?? null);
+                break;
             case Action.Share:
                 this.viewShare(payload.format, payload.msg);
                 break;
@@ -1151,6 +1159,14 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         });
         this.setPage(PageType.HomePage);
         this.notifyNewScreen("home");
+    }
+
+    /** PSST (R-2701-UX, A1): the Walkie-talkie screen — the list, or one walkie-talkie (`#/walkie/<room id>`). */
+    private viewPsstWalkie(roomId: string | null): void {
+        this.setStateForNewView({ view: Views.LOGGED_IN, currentRoomId: null });
+        PsstWalkieNav.instance.select(roomId);
+        this.setPage(PageType.PsstWalkie);
+        this.notifyNewScreen(roomId ? `${PSST_WALKIE_SCREEN}/${roomId}` : PSST_WALKIE_SCREEN);
     }
 
     private viewUser(userId: string, subAction: string): void {
@@ -1988,6 +2004,12 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         } else if (screen === "home") {
             dis.dispatch({
                 action: Action.ViewHomePage,
+            });
+        } else if (screen === PSST_WALKIE_SCREEN || screen.startsWith(PSST_WALKIE_SCREEN + "/")) {
+            // PSST (R-2701-UX, A1): #/walkie, #/walkie/<room id>
+            dis.dispatch({
+                action: PSST_VIEW_WALKIE,
+                room_id: screen.substring(PSST_WALKIE_SCREEN.length + 1) || null,
             });
         } else if (screen === "directory") {
             dis.fire(Action.ViewRoomDirectory);

@@ -20,6 +20,7 @@ import { SettingsSection } from "../../shared/SettingsSection";
 import { ElementCallEventType, ElementCallMemberEventType } from "../../../../../call-types";
 import { ensureSlotOpen, ensureSlotClosed } from "../../../../../utils/room/rtcSlot";
 import { useSettingValue } from "../../../../../hooks/useSettings";
+import { PsstPttSettings } from "../../../../../psst/ptt/PsstPttSettings";
 
 interface ElementCallSwitchProps {
     room: Room;
@@ -124,6 +125,8 @@ export const VoipRoomSettingsTab: React.FC<Props> = ({ room }) => {
                     <SettingsSubsection heading={_t("room_settings|voip|call_type_section")}>
                         <ElementCallSwitch room={room} />
                     </SettingsSubsection>
+                    {/* PSST (R-2701-UX, A5): the walkie-talkie toggle (admins) — moved here from Security & Privacy */}
+                    <PsstPttSettings room={room} />
                 </Form.Root>
             </SettingsSection>
         </SettingsTab>

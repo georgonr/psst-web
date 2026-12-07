@@ -28,6 +28,7 @@ import { UserInfoHeaderView } from "./user_info/UserInfoHeaderView";
 import { UserInfoBasicView } from "./user_info/UserInfoBasicView";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { PsstNicknameSection } from "../../../psst/contacts/PsstNicknameSection";
+import { PsstWalkieProfileButton } from "../../../psst/ptt/PsstWalkieEntryPoints";
 
 export interface IDevice extends Device {
     ambiguous?: boolean;
@@ -200,6 +201,8 @@ const UserInfo: React.FC<IProps> = ({ user, room, onClose, phase = RightPanelPha
                 <>
                     {/* PSST (R-2612, L2-19): my own custom name for this person */}
                     {member.userId !== sdkContext.client?.getUserId() && <PsstNicknameSection member={member} />}
+                    {/* PSST (R-2701-UX, A4): „Vysielačka“ — the 1:1 walkie-talkie with this person */}
+                    <PsstWalkieProfileButton member={member} />
                     <UserInfoBasicView room={room!} member={member} />
                 </>
             );

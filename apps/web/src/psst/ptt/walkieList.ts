@@ -116,4 +116,3 @@ export function shouldLeavePttRoom(
     if (!parentState.enabled) return true;
     return !!parentState.roomId && parentState.roomId !== pttRoomId;
 }
-

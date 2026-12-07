@@ -1,0 +1,479 @@
+/*
+Copyright 2026 MACET, s.r.o. (psst)
+
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/* PSST (R-2701-UX): the walkie-talkie screen and entry points (A), UX fixes (B), help (C/H) */
+
+/* ---------- B1: list filter chips — WCAG AA in light and dark ----------
+ * Unselected chips had a boundary of 1.76:1 (compound chat filters, border-interactive-secondary) and 1.12:1 (psst
+ * folder / Komunity tabs, no border) against the page. border-interactive-primary is the token compound uses for
+ * form-control boundaries (≥ 3:1 in both themes); the text stays text-primary / text-secondary (≥ 4.5:1). */
+.mx_RoomListPanel [role="listbox"] > button[role="option"][aria-selected="false"] {
+    border-color: var(--cpd-color-border-interactive-primary);
+    color: var(--cpd-color-text-primary);
+}
+
+.mx_PsstTab:not(.mx_PsstSelected) {
+    border: 1px solid var(--cpd-color-border-interactive-primary);
+    color: var(--cpd-color-text-primary);
+    background-color: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_PsstTab.mx_PsstSelected {
+    border: 1px solid var(--cpd-color-bg-action-primary-rest);
+}
+
+/* ---------- B2: inside a community, the way back to Home ---------- */
+.mx_PsstBackHome {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    margin: 0 var(--cpd-space-3x) var(--cpd-space-1x);
+    padding: var(--cpd-space-1x) var(--cpd-space-2x);
+    border-radius: 8px;
+    color: var(--cpd-color-text-action-accent);
+    font: var(--cpd-font-body-md-semibold);
+    align-self: flex-start;
+
+    svg {
+        color: currentColor;
+    }
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+/* ---------- B4: the welcome message editor — full width, at least 4 lines ---------- */
+.mx_PsstWelcomeSettings_field {
+    width: 100%;
+    max-width: none;
+
+    textarea {
+        width: 100%;
+        min-height: calc(4 * 1.5em + 2 * var(--cpd-space-2x));
+        resize: vertical;
+    }
+}
+
+/* ---------- B5 / C: the threads hint and „Viac v pomocníkovi“ ---------- */
+.mx_PsstThreadsHint {
+    margin: var(--cpd-space-2x) 0;
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_PsstHelpMore {
+    font: var(--cpd-font-body-sm-medium);
+    color: var(--cpd-color-text-action-accent);
+    text-decoration: underline;
+}
+
+.mx_PsstHelpTopics {
+    margin: var(--cpd-space-2x) 0;
+    padding-inline-start: var(--cpd-space-5x);
+    columns: 2;
+    column-gap: var(--cpd-space-8x);
+
+    li {
+        margin-bottom: var(--cpd-space-1x);
+        break-inside: avoid;
+    }
+
+    a {
+        color: var(--cpd-color-text-action-accent);
+    }
+}
+
+.mx_PsstHelpTopics_docs a {
+    font: var(--cpd-font-body-md-semibold);
+    color: var(--cpd-color-text-action-accent);
+}
+
+/* ---------- A1: the space panel item ---------- */
+.mx_PsstWalkieSpaceButton {
+    .mx_SpaceButton_icon svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.mx_PsstWalkieSpaceButton_live .mx_SpaceButton_avatarWrapper::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--cpd-color-icon-success-primary);
+    border: 2px solid var(--cpd-color-bg-canvas-default);
+}
+
+.mx_PsstWalkieSpaceButton .mx_SpaceButton_avatarWrapper {
+    position: relative;
+}
+
+/* ---------- A2: the list ---------- */
+.mx_PsstWalkieView {
+    height: 100%;
+    overflow-y: auto;
+    background-color: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+}
+
+.mx_PsstWalkieList,
+.mx_PsstWalkieRoom {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--cpd-space-6x) var(--cpd-space-6x) var(--cpd-space-10x);
+    box-sizing: border-box;
+}
+
+.mx_PsstWalkieView_header {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    margin-bottom: var(--cpd-space-4x);
+
+    .mx_AccessibleButton {
+        margin-inline-start: auto;
+    }
+}
+
+.mx_PsstWalkieView_headerIcon {
+    width: 28px;
+    height: 28px;
+    color: var(--cpd-color-icon-accent-primary);
+}
+
+.mx_PsstWalkieView_title {
+    margin: 0;
+    font: var(--cpd-font-heading-md-semibold);
+}
+
+.mx_PsstWalkieList_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-4x);
+    max-width: 480px;
+    margin: var(--cpd-space-12x) auto 0;
+    text-align: center;
+    font: var(--cpd-font-body-lg-regular);
+    color: var(--cpd-color-text-secondary);
+
+    p {
+        margin: 0;
+    }
+}
+
+.mx_PsstWalkieList_emptyIcon {
+    width: 56px;
+    height: 56px;
+    color: var(--cpd-color-icon-accent-primary);
+}
+
+.mx_PsstWalkieList_rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mx_PsstWalkieList_row {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    padding: var(--cpd-space-3x) var(--cpd-space-2x);
+    border-bottom: 1px solid var(--cpd-color-separator-secondary, var(--cpd-color-border-interactive-secondary));
+}
+
+.mx_PsstWalkieList_open {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.mx_PsstWalkieList_dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--cpd-color-icon-success-primary);
+    border: 2px solid var(--cpd-color-bg-canvas-default);
+}
+
+.mx_PsstWalkieList_text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mx_PsstWalkieList_name.mx_AccessibleButton_kind_link_inline {
+    font: var(--cpd-font-body-lg-semibold);
+    color: var(--cpd-color-text-primary);
+    text-decoration: none;
+    text-align: start;
+}
+
+.mx_PsstWalkieList_subtitle {
+    font: var(--cpd-font-body-sm-regular);
+    color: var(--cpd-color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mx_PsstWalkieList_speaking {
+    color: var(--cpd-color-text-action-accent);
+    font: var(--cpd-font-body-sm-semibold);
+}
+
+.mx_PsstWalkieList_invite {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+}
+
+/* ---------- A3: one walkie-talkie ---------- */
+.mx_PsstWalkieRoom_top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-3x);
+}
+
+.mx_PsstWalkieRoom_back {
+    flex-basis: 100%;
+}
+
+.mx_PsstWalkieRoom_switcher {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1x) var(--cpd-space-2x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 999px;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    cursor: pointer;
+    min-width: 0;
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+.mx_PsstWalkieRoom_name {
+    font: var(--cpd-font-heading-sm-semibold);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mx_PsstWalkieRoom_middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-4x);
+    margin: var(--cpd-space-10x) 0 var(--cpd-space-8x);
+}
+
+.mx_PsstWalkieRoom_state {
+    margin: 0;
+    font: var(--cpd-font-heading-md-semibold);
+    color: var(--cpd-color-text-secondary);
+    text-align: center;
+}
+
+.mx_PsstWalkieRoom_state_other {
+    color: var(--cpd-color-text-action-accent);
+}
+
+.mx_PsstWalkieRoom_state_me,
+.mx_PsstWalkieRoom_state_error {
+    color: var(--cpd-color-text-critical-primary);
+}
+
+.mx_PsstWalkieRoom_talk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cpd-space-2x);
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 4px solid var(--cpd-color-border-interactive-primary);
+    background-color: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-heading-sm-semibold);
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition:
+        transform 80ms ease-out,
+        background-color 80ms ease-out;
+
+    &:focus-visible {
+        outline: 3px solid var(--cpd-color-border-focused);
+        outline-offset: 3px;
+    }
+}
+
+.mx_PsstWalkieRoom_talkIcon {
+    width: 48px;
+    height: 48px;
+}
+
+.mx_PsstWalkieRoom_talk_live {
+    transform: scale(0.97);
+    border-color: var(--cpd-color-border-critical-primary);
+    background-color: var(--cpd-color-bg-critical-primary);
+    color: var(--cpd-color-text-on-solid-primary);
+}
+
+.mx_PsstWalkieRoom_talk_other {
+    border-color: var(--cpd-color-border-accent-primary, var(--cpd-color-text-action-accent));
+}
+
+.mx_PsstWalkieRoom_talk_busy {
+    border-color: var(--cpd-color-border-critical-subtle);
+}
+
+.mx_PsstWalkieRoom_connect {
+    min-width: 200px;
+}
+
+.mx_PsstWalkieRoom_notice {
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_PsstWalkieRoom_people {
+    h3 {
+        font: var(--cpd-font-body-md-semibold);
+        margin: 0 0 var(--cpd-space-2x);
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cpd-space-2x);
+    }
+}
+
+.mx_PsstWalkieRoom_person {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1x) var(--cpd-space-3x) var(--cpd-space-1x) var(--cpd-space-1x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 999px;
+}
+
+.mx_PsstWalkieRoom_person_speaking {
+    border-color: var(--cpd-color-text-action-accent);
+    background-color: var(--cpd-color-bg-subtle-secondary);
+    font-weight: 600;
+}
+
+.mx_PsstWalkieRoom_bottom {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-4x);
+    margin-top: var(--cpd-space-8x);
+}
+
+/* ---------- A2: the create dialog ---------- */
+.mx_PsstWalkieCreateDialog {
+    width: 520px;
+    max-width: 100%;
+}
+
+.mx_PsstWalkieCreate_kinds {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_PsstWalkieCreate_kind {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--cpd-space-3x) var(--cpd-space-4x);
+    border: 1px solid var(--cpd-color-border-interactive-primary);
+    border-radius: 12px;
+    text-align: start;
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+.mx_PsstWalkieCreate_kindLabel {
+    font: var(--cpd-font-body-lg-semibold);
+    color: var(--cpd-color-text-primary);
+}
+
+.mx_PsstWalkieCreate_contacts,
+.mx_PsstWalkieCreate_rooms {
+    list-style: none;
+    margin: var(--cpd-space-2x) 0;
+    padding: 0;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.mx_PsstWalkieCreate_contact {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    padding: var(--cpd-space-2x) var(--cpd-space-1x);
+    cursor: pointer;
+    border-radius: 8px;
+
+    &:hover {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+}
+
+.mx_PsstWalkieCreate_contactText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mx_PsstWalkieCreate_mode {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    margin: var(--cpd-space-3x) 0 var(--cpd-space-1x);
+    font: var(--cpd-font-body-md-semibold);
+}
+
+/* ---------- A4: the profile button ---------- */
+.mx_PsstWalkieProfileButton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    margin: var(--cpd-space-2x) var(--cpd-space-4x);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}

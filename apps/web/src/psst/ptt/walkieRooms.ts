@@ -147,12 +147,7 @@ export async function createWalkie(client: MatrixClient, request: WalkieCreateRe
             const via = [viaServerOf(client.getSafeUserId())];
             roomId = (await client.createRoom(walkieCommunityCreateOptions(request.name, request.spaceId, via)))
                 .room_id;
-            await client.sendStateEvent(
-                request.spaceId,
-                EventType.SpaceChild,
-                walkieSpaceChildContent(via) as never,
-                roomId,
-            );
+            await client.sendStateEvent(request.spaceId, EventType.SpaceChild, walkieSpaceChildContent(via), roomId);
             break;
         }
         case "existing": {

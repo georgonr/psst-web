@@ -59,6 +59,7 @@ import { LocalRoom } from "../../../../models/LocalRoom.ts";
 import { useIsEncrypted } from "../../../../hooks/useIsEncrypted.ts";
 import { useUserStatus } from "../../../../hooks/useUserStatus.ts";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { PsstWalkieHeaderButton } from "../../../../psst/ptt/PsstWalkieEntryPoints";
 
 function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: JSX.Element }): JSX.Element {
     const sdkContext = useContext(SDKContext);
@@ -325,6 +326,9 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
             )}
 
             {showChatButton && <VideoRoomChatButton room={room} />}
+
+            {/* PSST (R-2701-UX, A5): the walkie-talkie icon (on: its screen; off: admins can turn it on) */}
+            <PsstWalkieHeaderButton room={room} />
 
             <Tooltip label={_t("common|threads")}>
                 <IconButton

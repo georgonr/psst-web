@@ -18,6 +18,7 @@ import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { isTypingTarget } from "./pttFloor";
 import { disconnectOtherCalls, PsstPttSession, PTT_UPDATE } from "./pttSession";
+import { PsstWalkieNav } from "./walkieNav";
 
 /** The walkie-talkie state; re-renders on every session update (also when only the call changed). */
 export function usePttView(): PsstPttSession["view"] {
@@ -37,7 +38,9 @@ function isSpace(ev: KeyboardEvent): boolean {
     return (ev.code === "Space" || ev.key === " ") && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
 }
 
-/** Space = talk, only while connected, viewing the walkie-talkie's group, and not typing. */
+/**
+ * Space = talk, only while connected, viewing the walkie-talkie's group (or its Walkie-talkie screen), and not typing.
+ */
 function usePttSpaceKey(): void {
     useEffect(() => {
         const session = PsstPttSession.instance;
@@ -45,6 +48,9 @@ function usePttSpaceKey(): void {
         const applies = (ev: KeyboardEvent): boolean => {
             const view = session.view;
             if (view.phase !== "connected" || !isSpace(ev) || isTypingTarget(ev.target)) return false;
+            // PSST (R-2701-UX, A3): also anywhere on the Walkie-talkie screen of this walkie-talkie
+            const nav = PsstWalkieNav.instance;
+            if (nav.active && nav.roomId === view.parentRoomId) return true;
             return SDKContextClass.instance.roomViewStore.getRoomId() === view.parentRoomId;
         };
         const onKeyDown = (ev: KeyboardEvent): void => {

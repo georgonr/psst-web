@@ -77,6 +77,8 @@ import { ModuleApi } from "../../../modules/Api.ts";
 import { useModuleSpacePanelItems } from "../../../modules/ExtrasApi.ts";
 import { UserMenuViewModel } from "../../../viewmodels/menus/UserMenuViewModel.ts";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { PsstWalkieSpaceItem } from "../../../psst/ptt/PsstWalkieSpaceItem";
+import { PsstWalkieNav } from "../../../psst/ptt/walkieNav";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore.ts";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
@@ -176,6 +178,15 @@ const HomeButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed
             contextMenuTooltip={_t("common|options")}
             size="32px"
             icon={<HomeSolidIcon />}
+            // PSST (R-2701-UX, B2): Home always leads home — also from the Walkie-talkie screen, where Home is
+            // still the active space (activating it again would do nothing)
+            onClick={() => {
+                if (sdkContext.spaceStore.activeSpace === MetaSpace.Home) {
+                    if (PsstWalkieNav.instance.active) defaultDispatcher.dispatch({ action: Action.ViewHomePage });
+                } else {
+                    sdkContext.spaceStore.setActiveSpace(MetaSpace.Home);
+                }
+            }}
         />
     );
 };
@@ -308,6 +319,8 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
                 aria-label={_t("common|spaces")}
             >
                 {metaSpacesSection}
+                {/* PSST (R-2701-UX, A1): „Vysielačka“ right below Home */}
+                <PsstWalkieSpaceItem isPanelCollapsed={isPanelCollapsed} />
                 {invites.map((s) => (
                     <SpaceItem
                         key={s.roomId}

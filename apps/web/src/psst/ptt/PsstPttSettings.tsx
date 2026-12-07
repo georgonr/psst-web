@@ -25,7 +25,9 @@ import ErrorDialog from "../../components/views/dialogs/ErrorDialog";
 import { activePttRoomIdOf, canChangePtt, canHavePtt, setPttEnabled } from "./pttRooms";
 
 export function PsstPttSettings({ room }: { room: Room }): JSX.Element | null {
-    const client = useMatrixClientContext();
+    // PSST (R-2701-UX, A5): now in the Voice & Video tab, which may render without the client context
+    const contextClient = useMatrixClientContext();
+    const client = contextClient ?? room.client;
     const { enabled, mayChange } = useRoomState(room, () => ({
         enabled: activePttRoomIdOf(room) !== null,
         mayChange: canChangePtt(room, client),
