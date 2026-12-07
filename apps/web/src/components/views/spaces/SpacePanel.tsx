@@ -78,7 +78,7 @@ import { useModuleSpacePanelItems } from "../../../modules/ExtrasApi.ts";
 import { UserMenuViewModel } from "../../../viewmodels/menus/UserMenuViewModel.ts";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { PsstWalkieSpaceItem } from "../../../psst/ptt/PsstWalkieSpaceItem";
-import { PsstWalkieNav } from "../../../psst/ptt/walkieNav";
+import { PsstWalkieNav, WALKIE_NAV_UPDATE } from "../../../psst/ptt/walkieNav";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore.ts";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
@@ -294,12 +294,19 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
         const activeSpaces = activeSpace ? [activeSpace] : [];
 
         const moduleSpaceItems = useModuleSpacePanelItems(ModuleApi.instance.extras);
+        const walkieActive = useEventEmitterState(
+            PsstWalkieNav.instance,
+            WALKIE_NAV_UPDATE,
+            () => PsstWalkieNav.instance.active,
+        );
 
         const metaSpacesSection = metaSpaces
             .filter((key) => !(key === MetaSpace.VideoRooms && !SettingsStore.getValue("feature_video_rooms")))
             .map((key) => {
                 const Component = metaSpaceComponentMap[key];
-                return <Component key={key} selected={activeSpace === key} isPanelCollapsed={isPanelCollapsed} />;
+                // PSST (R-2701-UX, A1): on the Walkie-talkie screen only „Vysielačka“ looks selected
+                const selected = activeSpace === key && !walkieActive;
+                return <Component key={key} selected={selected} isPanelCollapsed={isPanelCollapsed} />;
             });
 
         return (
