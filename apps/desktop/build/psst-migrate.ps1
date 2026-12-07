@@ -11,6 +11,12 @@ $ErrorActionPreference = "Continue"
 $Log = Join-Path $env:TEMP "psst-install-migrate.log"
 function Log([string]$m) { "$(Get-Date -Format o) $m" | Out-File -Append -Encoding utf8 -FilePath $Log }
 $UpgradeCode = "{C43E4AE6-6036-5295-8D87-CC089C9A27E3}"
+# wait for the started process only (not for processes it starts), at most 5 minutes
+function Wait-Exit($p) {
+    $null = $p.Handle
+    if (-not $p.WaitForExit(300000)) { Log "WARNING: $($p.ProcessName) still running after 5 minutes"; return -1 }
+    return $p.ExitCode
+}
 Log "psst installer: checking old installs (new install dir: $InstDir)"
 
 function Stop-OldPsst {
@@ -43,18 +49,19 @@ foreach ($code in $products) {
     $msiLog = Join-Path $env:TEMP "psst-msi-uninstall.log"
     Log "uninstalling MSI $code (msiexec /x /qn REBOOT=ReallySuppress, log $msiLog)"
     try {
-        $p = Start-Process -FilePath "msiexec.exe" -Verb RunAs -Wait -PassThru -ArgumentList @(
+        $p = Start-Process -FilePath "msiexec.exe" -Verb RunAs -PassThru -ArgumentList @(
             "/x", $code, "/qn", "REBOOT=ReallySuppress", "MSIRESTARTMANAGERCONTROL=Disable", "/l*v", "`"$msiLog`"")
-        Log "msiexec exit code $($p.ExitCode)"
-        if ($p.ExitCode -eq 3010 -or $p.ExitCode -eq 1641) { Log "WARNING: the MSI asked for a reboot (suppressed)" }
+        $rc = Wait-Exit $p
+        Log "msiexec exit code $rc"
+        if ($rc -eq 3010 -or $rc -eq 1641) { Log "WARNING: the MSI asked for a reboot (suppressed)" }
     } catch { Log "MSI uninstall not done (UAC declined?): $_" }
 }
 
 if ($hasSquirrel) {
     Log "uninstalling Squirrel install ($squirrel --uninstall -s)"
     try {
-        $p = Start-Process -FilePath $squirrel -ArgumentList @("--uninstall", "-s") -Wait -PassThru
-        Log "Update.exe exit code $($p.ExitCode)"
+        $p = Start-Process -FilePath $squirrel -ArgumentList @("--uninstall", "-s") -PassThru
+        Log "Update.exe exit code $(Wait-Exit $p)"
     } catch { Log "Squirrel uninstall failed: $_" }
     Stop-OldPsst
 }
