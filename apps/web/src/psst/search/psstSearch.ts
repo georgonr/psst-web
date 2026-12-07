@@ -33,6 +33,7 @@ import { PersistentSearchStore, type SearchStoreDeps, browserSearchStoreDeps } f
 import { getRoomMaxLifetime } from "../../utils/psstRoomPrivacy";
 import { HISTORY_CUTOFF_ADVANCED, PsstHistoryCutoffStore } from "../history/historyCutoffStore";
 import { PsstNicknameStore } from "../contacts/nicknameStore";
+import { isPsstPttRoom } from "../ptt/pttRoomType";
 
 export const psstSearchIndex = new MessageSearchIndex();
 
@@ -90,6 +91,7 @@ export function messageFor(event: MatrixEvent): IndexedMessage | null {
 function roomIndexable(room: Room | null | undefined): boolean {
     if (!room) return false;
     if (PsstNicknameStore.instance.isPrivateStoreRoom(room.roomId)) return false;
+    if (isPsstPttRoom(room)) return false; // PSST (R-2701, F): walkie-talkie rooms are not searched
     return getRoomMaxLifetime(room.currentState) === null;
 }
 

@@ -4664,6 +4664,24 @@
         "voice_trim_stop": "Zastaviť",
         "voice_trim_title": "Orezať hlasovú správu"
     },
+    "psst_ptt": {
+        "error_join": "K vysielačke sa nepodarilo pripojiť.",
+        "error_unsupported": "Vysielačka nefunguje so zapnutým experimentálnym komponentom hovorov.",
+        "free": "Kanál je voľný. Ak chcete hovoriť, podržte tlačidlo alebo medzerník.",
+        "join": "Pripojiť sa",
+        "joining": "Pripája sa…",
+        "leave": "Odpojiť",
+        "settings_admins_only": "Vysielačku môžu zapnúť alebo vypnúť len správcovia.",
+        "settings_explanation": "Členovia sa pripoja pásom „Vysielačka“ v tomto chate a hovoria, kým držia tlačidlo. Zvuk je šifrovaný od začiatku do konca ako pri hovoroch a nenahráva sa.",
+        "settings_failed": "Vysielačku sa nepodarilo zmeniť.",
+        "settings_toggle": "Vysielačka",
+        "speaking": "Hovorí %(name)s",
+        "talk": "Podržte a hovorte",
+        "talk_hint": "Kým hovoríte, držte tlačidlo alebo medzerník",
+        "title": "Vysielačka",
+        "transmitting": "Vysielate",
+        "works_while_open": "Funguje, kým je okno otvorené."
+    },
     "psst_schedule": {
         "attach": "Naplánovať správu",
         "cancel_confirm": "Zrušiť túto naplánovanú správu?",

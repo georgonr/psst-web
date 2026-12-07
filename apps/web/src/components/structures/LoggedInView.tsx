@@ -59,6 +59,7 @@ import { type SwitchSpacePayload } from "../../dispatcher/payloads/SwitchSpacePa
 import LeftPanelLiveShareWarning from "../views/beacon/LeftPanelLiveShareWarning";
 import HomePage from "./HomePage";
 import { PipContainer } from "./PipContainer";
+import { PsstPttHost } from "../../psst/ptt/PsstPttHost";
 import { monitorSyncedPushRules } from "../../utils/pushRules/monitorSyncedPushRules";
 import { MatrixClientContextProvider } from "./MatrixClientContextProvider";
 import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNavigation";
@@ -737,6 +738,8 @@ class LoggedInView extends React.Component<IProps, IState> {
                     <div className={bodyClasses}>{content}</div>
                 </div>
                 <PipContainer />
+                {/* PSST (R-2701, F): the hidden call of the walkie-talkie, Space to talk */}
+                <PsstPttHost />
                 <NonUrgentToastContainer />
                 {audioFeedArraysForCalls}
             </MatrixClientContextProvider>
