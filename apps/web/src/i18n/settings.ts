@@ -14,6 +14,7 @@ import { SettingLevel } from "../settings/SettingLevel";
 import { getLanguageRetry } from "./languages";
 import { getLanguageFromBrowser } from "./browser";
 import { registerCustomTranslations } from "./custom";
+import { psstPluralTranslations } from "../psst/psstPlural";
 
 export function getUserLanguage(): string {
     const language = SettingsStore.getValue("language", null, /*excludeDefault:*/ true);
@@ -38,6 +39,8 @@ export async function setLanguage(...preferredLangs: string[]): Promise<void> {
     const languageData = await getLanguageRetry(availableLanguages[chosenLanguage]);
 
     registerTranslations(chosenLanguage, languageData);
+    // PSST (R-2701): plural forms by the language's CLDR rules (Slovak 2–4 = "few"), not only one/other
+    registerTranslations(chosenLanguage, psstPluralTranslations(chosenLanguage));
     setLocale(chosenLanguage);
 
     await SettingsStore.setValue("language", null, SettingLevel.DEVICE, chosenLanguage);
