@@ -41,6 +41,7 @@ import {
 import { canRenameTopic, canToggleTopicClosed, isTopicClosed, type PsstTopic } from "./topics";
 import { PsstTopicEditorDialog } from "./PsstTopicEditorDialog";
 import { PsstWelcomeCard } from "./PsstWelcome";
+import { PsstPttBar } from "../ptt/PsstPttBar";
 
 const autoJoinTried = new Set<string>();
 
@@ -251,6 +252,8 @@ export function PsstRoomTopBars({ room }: { room: Room }): JSX.Element {
             <ChannelBanner room={room} />
             <DiscussionBanner room={room} />
             <PsstTopicTabs room={room} />
+            {/* PSST (R-2701, F): the walkie-talkie bar */}
+            <PsstPttBar room={room} />
             {/* PSST (R-2701, B1): the welcome card of a new member */}
             <PsstWelcomeCard room={room} />
             {isNoForwardRoom(room) && <div className="mx_PsstNoForwardMarker" hidden />}
