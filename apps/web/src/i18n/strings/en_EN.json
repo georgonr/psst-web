@@ -4610,6 +4610,24 @@
         "voice_trim_stop": "Stop",
         "voice_trim_title": "Trim voice message"
     },
+    "psst_ptt": {
+        "error_join": "Could not connect to the walkie-talkie.",
+        "error_unsupported": "The walkie-talkie does not work with the experimental call component turned on.",
+        "free": "The channel is free. Hold the button or the Space bar to talk.",
+        "join": "Join",
+        "joining": "Connecting…",
+        "leave": "Disconnect",
+        "settings_admins_only": "Only admins can turn the walkie-talkie on or off.",
+        "settings_explanation": "Members join with the “Walkie-talkie” bar in this chat and talk while they hold the button. The audio is end-to-end encrypted like calls and is not recorded.",
+        "settings_failed": "The walkie-talkie could not be changed.",
+        "settings_toggle": "Walkie-talkie",
+        "speaking": "%(name)s is speaking",
+        "talk": "Hold to talk",
+        "talk_hint": "Hold the button or the Space bar while you talk",
+        "title": "Walkie-talkie",
+        "transmitting": "You are transmitting",
+        "works_while_open": "Works while this window is open."
+    },
     "psst_schedule": {
         "attach": "Schedule message",
         "cancel_confirm": "Cancel this scheduled message?",
