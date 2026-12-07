@@ -71,7 +71,10 @@ export const showAddExistingRooms = (space: Room): void => {
 export const showCreateNewRoom = async (space: Room, type?: RoomType): Promise<boolean> => {
     const modal = Modal.createDialog(CreateRoomDialog, {
         type,
-        defaultPublic: space.getJoinRule() === JoinRule.Public,
+        // PSST (R-2701): a new group in a community defaults to "for community members" (restricted to the space),
+        // never to a public room — a community is usually "anyone with the link" (join rule public), which made
+        // Element preselect a public, directory-listed room (live QA)
+        defaultPublic: false,
         parentSpace: space,
     });
     const [shouldCreate, opts] = await modal.finished;
