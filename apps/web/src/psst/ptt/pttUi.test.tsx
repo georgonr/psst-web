@@ -117,3 +117,40 @@ describe("walkie-talkie UI", () => {
         expect((screen.getByRole("switch") as HTMLInputElement).disabled).toBe(true);
     });
 });
+
+// PSST (R-2701-UX QA): no user directory (D88) — the walkie contact picker looks a short account name up exactly.
+describe("walkie-talkie contact picker", () => {
+    let client: ReturnType<typeof stubClient>;
+
+    beforeEach(() => {
+        client = stubClient();
+        client.getUserId = vi.fn().mockReturnValue(ME);
+        client.getSafeUserId = vi.fn().mockReturnValue(ME);
+        client.getDomain = vi.fn().mockReturnValue("psst.pro");
+        client.getRooms = vi.fn().mockReturnValue([]);
+        DMRoomMap.makeShared(client);
+    });
+
+    const openDirect = async (): Promise<void> => {
+        const { PsstWalkieCreateDialog } = await import("./PsstWalkieCreateDialog");
+        render(<PsstWalkieCreateDialog onFinished={vi.fn()} />);
+        fireEvent.click(screen.getByText("With one contact"));
+    };
+
+    it("offers @jana:psst.pro when 'jana' has a profile", async () => {
+        client.getProfileInfo = vi.fn().mockResolvedValue({ displayname: "Jana Nová" });
+        await openDirect();
+        fireEvent.change(screen.getByRole("textbox"), { target: { value: "jana" } });
+        await waitFor(() => expect(screen.getByText("Jana Nová")).toBeInTheDocument());
+        expect(screen.getByText("@jana:psst.pro")).toBeInTheDocument();
+        expect(client.getProfileInfo).toHaveBeenCalledWith("@jana:psst.pro");
+    });
+
+    it("offers nobody when the account does not exist", async () => {
+        client.getProfileInfo = vi.fn().mockRejectedValue(new Error("M_NOT_FOUND"));
+        await openDirect();
+        fireEvent.change(screen.getByRole("textbox"), { target: { value: "nikto" } });
+        await waitFor(() => expect(client.getProfileInfo).toHaveBeenCalledWith("@nikto:psst.pro"));
+        expect(screen.queryByText("@nikto:psst.pro")).not.toBeInTheDocument();
+    });
+});

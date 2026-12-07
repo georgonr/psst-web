@@ -14,7 +14,7 @@ Please see LICENSE files in the repository root for full details.
  * „Vytvoriť“ runs both steps (`createWalkie`); then the walkie room screen opens.
  */
 
-import React, { type JSX, useMemo, useState } from "react";
+import React, { type JSX, useEffect, useMemo, useState } from "react";
 import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -29,6 +29,7 @@ import BaseAvatar from "../../components/views/avatars/BaseAvatar";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { mediaFromMxc } from "../../customisations/Media";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { psstExactUserId } from "../../utils/psstExactUserId";
 import { PsstNicknameStore } from "../contacts/nicknameStore";
 import { isPsstPttRoom } from "./pttRoomType";
 import { viewWalkie } from "./walkieNav";
@@ -82,6 +83,25 @@ function ContactPicker({
     const all = useMemo(() => knownContacts(client), [client]);
     const q = query.trim().toLowerCase();
     const shown = all.filter((c) => !q || c.name.toLowerCase().includes(q) || c.userId.toLowerCase().includes(q));
+    // PSST (R-2701-UX QA): no user directory on the server (D88) — a short account name ("jana") is looked up as
+    // @jana:<my server> and offered once its profile exists, like in the invite / start-chat dialog.
+    const short = MXID.test(query.trim()) ? null : psstExactUserId(query.replace(/^\s*@/, ""), client.getDomain());
+    const [found, setFound] = useState<{ userId: string; name: string; avatarUrl?: string } | null>(null);
+    useEffect(() => {
+        setFound(null);
+        if (!short || short === client.getUserId() || all.some((c) => c.userId === short)) return;
+        let live = true;
+        const timer = setTimeout(() => {
+            client
+                .getProfileInfo(short)
+                .then((p) => live && setFound({ userId: short, name: p.displayname || short, avatarUrl: p.avatar_url }))
+                .catch(() => {});
+        }, 300);
+        return () => {
+            live = false;
+            clearTimeout(timer);
+        };
+    }, [short, client, all]);
     const typed = MXID.test(query.trim()) && !all.some((c) => c.userId === query.trim()) ? query.trim() : null;
     const toggle = (userId: string): void => {
         if (!multiple) return onChange(selected.includes(userId) ? [] : [userId]);
@@ -122,11 +142,12 @@ function ContactPicker({
             )}
             <ul className="mx_PsstWalkieCreate_contacts" data-testid="psst-walkie-contacts">
                 {typed && row({ userId: typed, name: typed, direct: false })}
+                {found && found.userId === short && row({ ...found, direct: false })}
                 {/* selected people stay visible while searching */}
                 {all.filter((c) => selected.includes(c.userId) && !shown.includes(c)).map(row)}
                 {shown.map(row)}
             </ul>
-            {shown.length === 0 && !typed && <p className="mx_PsstHint">{_t("psst_ptt|no_people")}</p>}
+            {shown.length === 0 && !typed && !found && <p className="mx_PsstHint">{_t("psst_ptt|no_people")}</p>}
         </div>
     );
 }
