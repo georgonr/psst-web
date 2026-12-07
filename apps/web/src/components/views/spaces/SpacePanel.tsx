@@ -291,20 +291,20 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
     ({ children, isPanelCollapsed, setPanelCollapsed, isDraggingOver, innerRef, ...props }) => {
         const sdkContext = useContext(SDKContext);
         const [invites, metaSpaces, actualSpaces, activeSpace] = useSpaces();
-        const activeSpaces = activeSpace ? [activeSpace] : [];
-
-        const moduleSpaceItems = useModuleSpacePanelItems(ModuleApi.instance.extras);
         const walkieActive = useEventEmitterState(
             PsstWalkieNav.instance,
             WALKIE_NAV_UPDATE,
             () => PsstWalkieNav.instance.active,
         );
+        // PSST (R-2701-UX, A1): on the Walkie-talkie screen no space looks selected, only „Vysielačka“
+        const activeSpaces = activeSpace && !walkieActive ? [activeSpace] : [];
+
+        const moduleSpaceItems = useModuleSpacePanelItems(ModuleApi.instance.extras);
 
         const metaSpacesSection = metaSpaces
             .filter((key) => !(key === MetaSpace.VideoRooms && !SettingsStore.getValue("feature_video_rooms")))
             .map((key) => {
                 const Component = metaSpaceComponentMap[key];
-                // PSST (R-2701-UX, A1): on the Walkie-talkie screen only „Vysielačka“ looks selected
                 const selected = activeSpace === key && !walkieActive;
                 return <Component key={key} selected={selected} isPanelCollapsed={isPanelCollapsed} />;
             });
