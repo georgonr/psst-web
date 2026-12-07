@@ -296,7 +296,10 @@ function WalkieRoomScreen({
 
     let state: string;
     let stateClass = "";
-    if (!pttRoomId) {
+    if (!pttRoomId && !needsSetup) {
+        // PSST (R-2701-UX QA): turned off by an admin — not "waiting for its creator to finish the setup".
+        state = _t("psst_ptt|state_off");
+    } else if (!pttRoomId) {
         state =
             setup === "running"
                 ? _t("psst_ptt|setup_pending")

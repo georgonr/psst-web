@@ -4719,6 +4719,7 @@
         "speaking": "Hovorí %(name)s",
         "state_free": "Voľné",
         "state_not_connected": "Nepripojené",
+        "state_off": "Vysielačka je vypnutá.",
         "state_speaking": "Hovorí %(name)s",
         "state_transmitting": "Vysielaš",
         "switcher_label": "Prepnúť vysielačku",

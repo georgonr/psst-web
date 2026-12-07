@@ -4665,6 +4665,7 @@
         "speaking": "%(name)s is speaking",
         "state_free": "Free",
         "state_not_connected": "Not connected",
+        "state_off": "The walkie-talkie is turned off.",
         "state_speaking": "%(name)s is talking",
         "state_transmitting": "You are talking",
         "switcher_label": "Switch walkie-talkie",
