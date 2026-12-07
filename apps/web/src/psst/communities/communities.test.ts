@@ -83,7 +83,6 @@ describe("community creation", () => {
                     kick: 100,
                     ban: 100,
                     redact: 100,
-                    users: { "@alice:psst.pro": 100 },
                 },
             }),
         );
@@ -101,6 +100,16 @@ describe("community creation", () => {
         expect(options.power_level_content_override?.invite).toBe(100);
         // a space carries no messages: never m.room.encryption
         expect(options.initial_state?.some((e) => e.type === "m.room.encryption")).toBe(false);
+    });
+
+    // PSST (R-2701): live test on psst.pro (room version 12) — createRoom failed with HTTP 400 "Creator user … must not
+    // appear in content.users" and left a half-created space behind.
+    it("never lists the creator in the power level users", () => {
+        for (const joinRule of ["public", "knock"] as const) {
+            const options = communityCreateOptions({ ...request, joinRule });
+            expect(options.power_level_content_override).not.toHaveProperty("users");
+            expect(JSON.stringify(options)).not.toContain("@alice:psst.pro");
+        }
     });
 
     it("requires a name", () => {

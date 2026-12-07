@@ -100,7 +100,9 @@ export function communityCreateOptions(request: PsstCommunityCreationRequest, av
             kick: 100,
             ban: 100,
             redact: 100,
-            users: { [request.creatorUserId]: PSST_COMMUNITY_ADMIN_LEVEL },
+            // PSST (R-2701): no `users` — room version 12 (the psst.pro default) rejects the creator in content.users
+            // ("Creator … must not appear in content.users"); without the key the server default keeps the creator at
+            // 100 (v1–v11) or makes them the privileged creator (v12).
         },
     };
     if (topic) options.topic = topic;
